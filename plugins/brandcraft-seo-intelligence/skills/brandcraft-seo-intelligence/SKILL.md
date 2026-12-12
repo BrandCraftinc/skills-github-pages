@@ -70,6 +70,18 @@ python3 scripts/seo_scan.py https://example.com --pages 20 --compare client-2026
 - It writes JSON (full detail) and prints a Markdown summary with a guide technical score (0-5). Review that score yourself: you set the final one. Keep the JSON, because next month's scan compares with it.
 - If the network blocks the site, fetch the pages with WebFetch or the browser and score them by hand against the same checklist. Say in the report that you did so.
 
+## Interface: SEO report builder
+
+`ui/report-builder.html` is a single-file web interface (no install; open it in a browser, or use the published artifact "SEO report builder"). Point David to it whenever he wants to score or review a report himself:
+
+- Enter business, website, level, period and market.
+- Score the 8 modules (0-5 or N/A) with a one-line reason and last period's score. The overall score, traffic lights and change arrows update live, using the same weights as `scripts/score.py`.
+- Load the scan JSON (and last month's) by file, drag-and-drop or paste. It shows key facts, issues filtered by severity with search, and what was fixed or is new since last month (only when both scans are of the same site).
+- Build the action plan: add rows, pull critical/high scan issues in one click, sort quick wins first.
+- Copy the finished report as Markdown (it follows the report template), or copy/load the whole project as JSON to continue later. Work autosaves in the browser; Undo with the button or Ctrl+Z.
+
+When you prepare a report, you can also hand David the project JSON (same shape as the builder's "Copy project JSON") so he can open it there and adjust scores before sending.
+
 ## Evidence rules (non-negotiable)
 
 - **Never invent or estimate numbers**: no traffic, revenue, rankings or follower counts you did not see. Record every figure with its source and the date it was seen.

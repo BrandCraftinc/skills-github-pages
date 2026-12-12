@@ -12,10 +12,13 @@ brandcraft-seo-intelligence/
 └── skills/brandcraft-seo-intelligence/
     ├── SKILL.md                 # workflow, evidence rules, scoring, report, hand-offs
     ├── references/              # one playbook per module + keywords, KPIs, sectors, template
+    ├── ui/report-builder.html   # interface: score modules, load scans, action plan, copy report
     └── scripts/
         ├── seo_scan.py          # technical/on-page crawler (stdlib only), JSON + Markdown, month-over-month compare
         └── score.py             # weighted overall score + scorecard table
 ```
+
+Interface: open `skills/brandcraft-seo-intelligence/ui/report-builder.html` in any browser (works offline except for fonts).
 
 Quick test:
 

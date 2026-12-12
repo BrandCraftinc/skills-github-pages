@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEO report builder</title>
+<meta name="claude:search" content="An SEO and digital-marketing report builder. Load a website scan file, score eight modules (technical, traffic and market, local, content, backlinks, AI search, ads, social), review issues by severity, build an action plan, and copy the finished report as Markdown. Bold white, black and vermilion layout with a large overall score and module bars, like a scorecard or audit dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Sofia+Sans+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#0c0a09,#f4efea);--mute:light-dark(#5d5651,#b3aaa3);--line:light-dark(#e4dfdb,#33292400);--rule:light-dark(#e4dfdb,#33292a);--soft:light-dark(#f6f3f1,#1d1613);--acc:#ff4a1c;--on-acc:#fff;--ok:light-dark(#11804a,#47c98a);--mid:light-dark(#c27400,#f0a636);--bad:light-dark(#d62d0b,#ff6a45)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(26px,3.4vw,38px);margin-bottom:6px}h3{font-size:22px}
+p{margin:.3em 0}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.band+.band{border-top:1px solid var(--rule)}
+input,select,textarea,button{font:inherit;font-size:16px;color:inherit}
+input,select,textarea{background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:9px 11px;min-height:44px;width:100%}
+textarea{min-height:72px;resize:vertical}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button,.btn{background:var(--ink);color:var(--bg);border:0;border-radius:6px;padding:10px 16px;min-height:44px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+button.ghost,.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--rule)}
+button.acc{background:var(--acc);color:var(--on-acc)}
+button:disabled{opacity:.45;cursor:default}
+label{font-size:14px;color:var(--mute);display:block;margin-bottom:4px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid{display:grid;gap:16px}
+.mute{color:var(--mute)}.small{font-size:14px}
+/* header */
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-top:20px}
+nav.scroll{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--rule);padding:0 max(5vw,16px);position:sticky;top:0;background:var(--bg);z-index:5}
+nav.scroll a{flex:none;padding:12px 14px;color:var(--ink);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+nav.scroll a:hover{border-color:var(--acc)}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,48px);align-items:stretch}
+.mass{background:var(--acc);color:var(--on-acc);border-radius:0 0 0 0;margin-left:calc(-1*max(5vw,16px));padding:clamp(24px,4vw,44px) clamp(20px,3vw,36px) clamp(24px,4vw,44px) max(5vw,16px);display:flex;flex-direction:column;justify-content:space-between;min-height:340px}
+.mass .big{font-size:clamp(110px,16vw,210px);letter-spacing:-.02em}
+.mass .big small{font-size:.28em;opacity:.85;letter-spacing:0}
+.mass p{font-size:17px;max-width:30ch}
+.mass .delta{font-weight:600}
+.bars{display:grid;gap:10px;align-content:center}
+.bar{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 3.2em;gap:12px;align-items:center}
+.bar b{font-weight:600}
+.track{height:28px;background:var(--soft);border-radius:4px;position:relative;overflow:hidden}
+.fill{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:4px}
+.fill.na{background:repeating-linear-gradient(45deg,var(--soft),var(--soft) 6px,var(--rule) 6px,var(--rule) 12px);width:100%!important}
+.prev{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--acc)}
+.num{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.d-bad{background:var(--bad)}.d-mid{background:var(--mid)}.d-ok{background:var(--ok)}.d-na{background:var(--rule)}
+/* module cards */
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;margin-top:20px}
+.mod{border:1px solid var(--rule);border-radius:8px;padding:16px;display:grid;gap:10px}
+.mod header{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.mod .w{font-size:14px;color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{background:transparent;color:var(--ink);border:1px solid var(--rule);min-width:44px;padding:8px 0;justify-content:center;flex:1}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button.na[aria-pressed=true]{background:var(--mute);border-color:var(--mute)}
+.hint{font-size:14px;color:var(--mute)}
+/* scan */
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:8px;overflow:hidden;margin-top:16px}
+.fact{background:var(--bg);padding:14px}
+.fact .k{font-size:14px;color:var(--mute)}
+.fact .v{font-weight:600;overflow-wrap:anywhere}
+.sev{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 10px}
+.chip{border:1px solid var(--rule);background:transparent;color:var(--ink);border-radius:999px;padding:8px 14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chip .n{font-variant-numeric:tabular-nums;opacity:.8}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:600}
+td.u{overflow-wrap:anywhere;font-size:14px;color:var(--mute);max-width:28ch}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:4px;color:#fff}
+.t-critical{background:var(--bad)}.t-high{background:#b4400f}.t-medium{background:var(--mid)}.t-low{background:var(--mute)}.t-info{background:var(--rule);color:var(--ink)}
+.t-fixed{background:var(--ok)}.t-new{background:var(--bad)}
+.drop{border:2px dashed var(--rule);border-radius:8px;padding:18px;display:grid;gap:10px}
+.drop.on{border-color:var(--acc);background:var(--soft)}
+.file{position:relative;overflow:hidden}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+/* actions */
+.acts td input,.acts td select{min-height:40px;padding:6px 8px}
+.acts td{padding:6px 4px}
+.x{background:transparent;color:var(--mute);border:1px solid var(--rule);padding:0;width:44px;justify-content:center}
+pre{background:var(--soft);border-radius:8px;padding:16px;max-height:460px;overflow:auto;font-size:14px;white-space:pre-wrap}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+.toast.on{opacity:1}
+.sample{font-size:13px;color:var(--mute);margin-top:8px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+footer{font-size:14px;color:var(--mute)}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}.mass{margin-right:calc(-1*max(5vw,16px));min-height:0}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;max-width:none}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.bar{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 3em}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band" style="padding-bottom:20px">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>SEO report builder</h1>
+    <p class="mute">BrandCraft Inc. · score eight modules, attach the scan, copy the report.</p>
+   </div>
+   <div class="row">
+    <button class="ghost" id="undo" title="Undo (Ctrl+Z)" disabled>Undo</button>
+    <button class="ghost" id="reset">New report</button>
+    <button class="acc" id="copyTop">Copy report</button>
+   </div>
+  </div>
+  <div class="meta">
+   <div><label for="f-biz">Business</label><input id="f-biz" data-k="business"></div>
+   <div><label for="f-url">Website</label><input id="f-url" data-k="url" inputmode="url"></div>
+   <div><label for="f-level">Report level</label>
+    <select id="f-level" data-k="level"><option>Quick Scan</option><option>Focused Report</option><option>Full SEO &amp; Marketing Report</option><option>Monthly Performance Report</option></select></div>
+   <div><label for="f-period">Period / date</label><input id="f-period" data-k="period"></div>
+   <div><label for="f-market">Market &amp; languages</label><input id="f-market" data-k="market"></div>
+  </div>
+  <p class="sample" id="sampleNote">Sample report for a fictional Kigali firm. Press “New report” to start your own.</p>
+ </div>
+</header>
+
+<nav class="scroll" aria-label="Sections"><a href="#scores">Scores</a><a href="#scan">Scan</a><a href="#findings">Findings</a><a href="#actions">Action plan</a><a href="#export">Export</a></nav>
+
+<section class="band" id="scores">
+ <div class="wrap">
+  <div class="hero">
+   <div class="mass">
+    <div>
+     <div class="small" style="font-weight:600">Overall score</div>
+     <div class="big" id="ov">0<small>/100</small></div>
+     <div class="delta" id="ovDelta"></div>
+    </div>
+    <p id="ovLine"></p>
+   </div>
+   <div class="bars" id="bars" aria-label="Module scores"></div>
+  </div>
+  <div class="mods" id="mods"></div>
+ </div>
+</section>
+
+<section class="band" id="scan">
+ <div class="wrap">
+  <h2>Scan</h2>
+  <p class="mute">Output of <code>scripts/seo_scan.py --out scan.json</code>. Load last month’s file too, to see what was fixed.</p>
+  <div class="cols" style="margin-top:16px">
+   <div class="drop" id="drop1"><b>This scan</b><span class="small mute" id="scanName">No file loaded</span>
+    <div class="row"><span class="btn file">Choose JSON<input type="file" id="scanFile" accept=".json,application/json"></span><button class="ghost" id="pasteScan">Paste JSON</button></div></div>
+   <div class="drop" id="drop2"><b>Previous scan (optional)</b><span class="small mute" id="prevName">No file loaded</span>
+    <div class="row"><span class="btn file ghost" style="background:transparent;color:var(--ink);border:1px solid var(--rule)">Choose JSON<input type="file" id="prevFile" accept=".json,application/json"></span><button class="ghost" id="clearPrev">Clear</button></div></div>
+  </div>
+  <div id="pasteBox" hidden style="margin-top:12px"><label for="pasteArea">Paste scan JSON</label><textarea id="pasteArea" rows="6"></textarea><div class="row" style="margin-top:8px"><button id="pasteGo">Load</button><button class="ghost" id="pasteCancel">Cancel</button></div></div>
+  <div id="scanBody"></div>
+ </div>
+</section>
+
+<section class="band" id="findings">
+ <div class="wrap">
+  <h2>Findings</h2>
+  <div class="cols" style="margin-top:12px">
+   <div><label for="f-num">The number that matters most</label><textarea id="f-num" data-k="keyNumber"></textarea></div>
+   <div><label for="f-opp">Opportunity (one sentence)</label><textarea id="f-opp" data-k="opportunity"></textarea></div>
+  </div>
+  <div class="cols" style="margin-top:12px">
+   <div><label for="f-t1">Top finding 1</label><textarea id="f-t1" data-k="top1"></textarea></div>
+   <div><label for="f-t2">Top finding 2</label><textarea id="f-t2" data-k="top2"></textarea></div>
+   <div><label for="f-t3">Top finding 3</label><textarea id="f-t3" data-k="top3"></textarea></div>
+  </div>
+  <div style="margin-top:12px"><label for="f-next">Next step</label><textarea id="f-next" data-k="nextStep"></textarea></div>
+ </div>
+</section>
+
+<section class="band" id="actions">
+ <div class="wrap">
+  <div class="top"><div><h2>Action plan</h2><p class="mute">Quick wins first: high impact, low effort.</p></div>
+   <div class="row"><button class="ghost" id="fromScan">Add from scan issues</button><button class="ghost" id="sortActs">Sort by priority</button><button id="addAct">Add action</button></div></div>
+  <div class="scroll" style="margin-top:14px"><table class="stack acts"><thead><tr><th>Action</th><th>Module</th><th>Impact</th><th>Effort</th><th>Owner</th><th>By</th><th></th></tr></thead><tbody id="actBody"></tbody></table></div>
+ </div>
+</section>
+
+<section class="band" id="export">
+ <div class="wrap">
+  <div class="top"><div><h2>Export</h2><p class="mute">Markdown follows the skill’s report template. Paste into a Doc, email or WhatsApp.</p></div>
+   <div class="row"><button class="acc" id="copyMd">Copy report</button><button class="ghost" id="copyState">Copy project JSON</button><button class="ghost" id="loadState">Load project JSON</button></div></div>
+  <div id="stateBox" hidden style="margin-top:12px"><label for="stateArea">Paste project JSON</label><textarea id="stateArea" rows="6"></textarea><div class="row" style="margin-top:8px"><button id="stateGo">Load</button><button class="ghost" id="stateCancel">Cancel</button></div></div>
+  <pre id="md" style="margin-top:16px"></pre>
+  <footer style="margin-top:20px">Prepared by David Kayongo, BrandCraft Inc. Weights match <code>scripts/score.py</code>. Every figure needs a source label (Measured, Observed, Indicative) and a date.</footer>
+ </div>
+</section>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const MODS=[
+ {k:"technical",n:"Technical & On-page",w:15,h:"Run seo_scan.py. Titles, indexing, speed, mobile, schema, tracking."},
+ {k:"traffic",n:"Traffic & Market",w:10,h:"GA4 / Search Console if shared; otherwise Trends, autocomplete, who wins the query."},
+ {k:"local",n:"Local SEO",w:15,h:"Google Business Profile, map 3-pack, reviews, NAP consistency, directories."},
+ {k:"content",n:"Content",w:15,h:"Page per service, keyword coverage, gaps vs competitors, language."},
+ {k:"authority",n:"Backlinks & Authority",w:10,h:"Referring domains, link gap, unlinked mentions, knowledge panel."},
+ {k:"ai",n:"AI Search & SERP",w:10,h:"Mentioned or cited by AI Overviews, ChatGPT, Perplexity, Gemini? Bots allowed?"},
+ {k:"ads",n:"Ads",w:10,h:"Ads Transparency Center, Meta Ad Library, pixels and conversions."},
+ {k:"social",n:"Social media",w:15,h:"Profiles, cadence, engagement, links to site, competitor benchmark."}];
+const SEV=["critical","high","medium","low","info"];
+const LS="bc-seo-builder-v1";
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>{const d=new Date();return d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})};
+
+const SAMPLE_SCAN={tool:"BrandCraft seo_scan 1.0",start_url:"https://umurage-accounting.example",scanned_at:"2026-12-12 09:14 UTC",technical_score:2,
+ site:{robots_txt:{exists:true,blocks_everything_for_all:false,bots_blocked_sitewide:["GPTBot"]},sitemap:{exists:false,urls_listed:0,latest_lastmod:null},llms_txt:false,soft_404:true},
+ pages:[
+ {url:"https://umurage-accounting.example/",status:200,response_time_s:2.4,title:"Home",meta_description:"",h1:["Welcome to our website"],schema_types:[],trackers:["Meta Pixel"],cms:["WordPress","Elementor"],social_links:{Facebook:["https://facebook.com/x"],Instagram:["https://instagram.com/x"]},contact:{tel:["+250788000555"],mailto:[],whatsapp:[]},
+  issues:[{severity:"high",issue:"Generic title 'Home'"},{severity:"high",issue:"Missing meta description"},{severity:"high",issue:"No Google Analytics 4 / Tag Manager detected"},{severity:"medium",issue:"No structured data (JSON-LD schema)"},{severity:"medium",issue:"Server response 2.4 s (aim < 1.5 s)"},{severity:"medium",issue:"9 of 14 images missing alt text"},{severity:"low",issue:"Missing og:image (weak link previews on WhatsApp/Facebook/LinkedIn)"}]},
+ {url:"https://umurage-accounting.example/services/",status:200,response_time_s:1.9,title:"Services – Umurage",meta_description:"We offer accounting, tax and audit services.",h1:["Our Services"],schema_types:[],trackers:["Meta Pixel"],issues:[{severity:"medium",issue:"Light content (212 words)"},{severity:"medium",issue:"Meta description short (45 chars)"},{severity:"medium",issue:"No canonical tag"}]},
+ {url:"https://umurage-accounting.example/contact/",status:200,response_time_s:1.7,title:"Contact – Umurage",meta_description:"",h1:[],schema_types:[],trackers:["Meta Pixel"],issues:[{severity:"high",issue:"No H1 heading"},{severity:"high",issue:"Missing meta description"},{severity:"medium",issue:"No clickable phone, email or WhatsApp link"}]},
+ {url:"https://umurage-accounting.example/old-offer/",status:404,issues:[{severity:"critical",issue:"HTTP 404 (broken page linked from the site)"}]}]};
+const SAMPLE_PREV={scanned_at:"2026-11-12 08:50 UTC",technical_score:1,pages:[
+ {url:"https://umurage-accounting.example/",issues:[{severity:"critical",issue:"Page served over http (no HTTPS)"},{severity:"high",issue:"Generic title 'Home'"},{severity:"high",issue:"Missing meta description"},{severity:"high",issue:"No Google Analytics 4 / Tag Manager detected"},{severity:"medium",issue:"No structured data (JSON-LD schema)"}]},
+ {url:"https://umurage-accounting.example/services/",issues:[{severity:"medium",issue:"Light content (212 words)"},{severity:"high",issue:"No viewport meta: not mobile-friendly"}]}]};
+const SAMPLE={business:"Umurage Accounting (sample)",url:"https://umurage-accounting.example",level:"Monthly Performance Report",period:"December 2026",market:"Kigali, Rwanda · EN, RW, FR",
+ scores:{technical:2,traffic:2,local:1,content:3,authority:1,ai:2,ads:3,social:3},
+ prevScores:{technical:1,traffic:2,local:1,content:2,authority:1,ai:1,ads:3,social:3},
+ reasons:{technical:"HTTPS fixed, but generic titles, no GA4 and a broken page remain.",traffic:"No analytics access; Trends shows steady demand for ‘accounting firm Kigali’.",local:"Google profile unclaimed; 4 reviews vs 38 for the top competitor.",content:"Services listed on one thin page; no Kinyarwanda content.",authority:"About 6 referring domains (Indicative, free checker), mostly directories.",ai:"Mentioned in 1 of 8 tested AI answers; GPTBot blocked.",ads:"Meta ads running with a pixel, but no conversion events.",social:"Active on Instagram (3 posts/week); Facebook dormant since August."},
+ keyNumber:"You appear in Google’s map results for 0 of your 8 main searches; your top competitor appears for 6.",
+ opportunity:"Claiming and completing the Google profile is the fastest route to calls from people searching ‘accountant Kigali’.",
+ top1:"Google Business Profile is unclaimed and shows old opening hours.",top2:"No Google Analytics: you cannot see which channel brings clients.",top3:"Every service shares one thin page, so none ranks on its own.",
+ nextStep:"30-minute walkthrough call, then a 3-month Local SEO sprint.",
+ actions:[{a:"Claim and complete the Google Business Profile",m:"local",i:"H",e:"L",o:"Client",d:"19 Dec"},{a:"Install GA4 and Search Console",m:"technical",i:"H",e:"L",o:"BrandCraft",d:"19 Dec"},{a:"Rewrite homepage title and description: service + Kigali + brand",m:"technical",i:"H",e:"L",o:"BrandCraft",d:"22 Dec"},{a:"One page per service (tax, audit, payroll, company registration)",m:"content",i:"H",e:"M",o:"BrandCraft",d:"Jan"},{a:"Ask 10 happy clients for Google reviews",m:"local",i:"M",e:"L",o:"Client",d:"Jan"}],
+ scan:SAMPLE_SCAN,prev:SAMPLE_PREV,sample:true};
+const BLANK=()=>({business:"",url:"",level:"Full SEO & Marketing Report",period:today(),market:"",scores:Object.fromEntries(MODS.map(m=>[m.k,null])),prevScores:{},reasons:{},keyNumber:"",opportunity:"",top1:"",top2:"",top3:"",nextStep:"",actions:[],scan:null,prev:null,sample:false});
+
+let S, hist=[];
+try{S=JSON.parse(localStorage.getItem(LS))}catch(e){}
+if(!S||!S.scores)S=structuredClone(SAMPLE);
+const snap=()=>{hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();$("#undo").disabled=false};
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+const toast=t=>{const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),1800)};
+
+function overall(sc){const used=MODS.filter(m=>sc&&sc[m.k]!=null&&sc[m.k]!=="");if(!used.length)return null;const tw=used.reduce((a,m)=>a+m.w,0);return Math.round(used.reduce((a,m)=>a+sc[m.k]/5*m.w*100/tw,0))}
+const light=s=>s==null?"na":s<=2?"bad":s<4?"mid":"ok";
+const olight=t=>t==null?"na":t<50?"bad":t<75?"mid":"ok";
+const arrow=(a,b)=>a==null||b==null?"":a>b?"▲":a<b?"▼":"●";
+
+function renderScores(){
+ const t=overall(S.scores),p=overall(S.prevScores);
+ $("#ov").innerHTML=(t??"–")+"<small>/100</small>";
+ const d=t!=null&&p!=null?t-p:null;
+ $("#ovDelta").textContent=d==null?"":`${d>0?"▲ +":d<0?"▼ ":"● "}${d} vs last period (${p})`;
+ const na=MODS.filter(m=>S.scores[m.k]==null).map(m=>m.n);
+ const weak=MODS.filter(m=>S.scores[m.k]!=null).sort((a,b)=>S.scores[a.k]-S.scores[b.k])[0];
+ $("#ovLine").textContent=t==null?"Score at least one module to see the overall score.":
+  (t<50?"Needs work. ":t<75?"Works, with clear gaps. ":"Strong. ")+(weak?`Weakest area: ${weak.n}.`:"")+(na.length?` Not checked: ${na.join(", ")}.`:"");
+ $("#bars").innerHTML=MODS.map(m=>{const s=S.scores[m.k],pv=S.prevScores?.[m.k];
+  return `<div class="bar"><b><span class="dot d-${light(s)}"></span>${esc(m.n)}</b><div class="track">${s==null?'<div class="fill na"></div>':`<div class="fill" style="width:${s/5*100}%"></div>`}${pv!=null?`<div class="prev" style="left:calc(${pv/5*100}% - 2px)" title="Last period ${pv}"></div>`:""}</div><span class="num">${s==null?"n/a":s+"/5"} ${arrow(s,pv)}</span></div>`}).join("")+
+  (S.prevScores&&Object.keys(S.prevScores).length?`<p class="small mute">Orange tick = last period.</p>`:"");
+}
+function renderMods(){
+ $("#mods").innerHTML=MODS.map(m=>{const s=S.scores[m.k],pv=S.prevScores?.[m.k];
+  const btn=(v,l)=>`<button type="button" data-m="${m.k}" data-v="${v}" class="${v==="na"?"na":""}" aria-pressed="${(v==="na"?s==null:s===v)}">${l}</button>`;
+  return `<div class="mod"><header><h3>${esc(m.n)}</h3><span class="w">${m.w}% weight</span></header>
+   <div class="seg" role="group" aria-label="${esc(m.n)} score">${[0,1,2,3,4,5].map(v=>btn(v,v)).join("")}${btn("na","N/A")}</div>
+   <div class="row" style="flex-wrap:nowrap"><label for="pv-${m.k}" style="margin:0;white-space:nowrap">Last period</label><select id="pv-${m.k}" data-pv="${m.k}" style="max-width:110px"><option value="">–</option>${[0,1,2,3,4,5].map(v=>`<option${pv===v?" selected":""}>${v}</option>`).join("")}</select></div>
+   <div><label for="r-${m.k}">Reason (one line, with evidence)</label><textarea id="r-${m.k}" data-r="${m.k}" rows="2">${esc(S.reasons?.[m.k]||"")}</textarea></div>
+   <p class="hint">${esc(m.h)}</p></div>`}).join("");
+}
+
+function issueKeys(rep){const set=new Set();(rep?.pages||[]).forEach(p=>(p.issues||[]).forEach(i=>set.add(p.url+" | "+i.issue)));return set}
+let sevOn=new Set(["critical","high","medium","low"]),q="";
+function renderScan(){
+ const sc=S.scan;$("#scanName").textContent=sc?`${sc.start_url||"?"} · ${sc.scanned_at||""}`:"No file loaded";
+ $("#prevName").textContent=S.prev?`Scanned ${S.prev.scanned_at||"?"}`:"No file loaded";
+ if(!sc){$("#scanBody").innerHTML=`<p class="mute" style="margin-top:16px">Load a scan to see issues and suggested actions.</p>`;return}
+ const pg=sc.pages||[],home=pg[0]||{},site=sc.site||{},rt=site.robots_txt||{},sm=site.sitemap||{};
+ const all=pg.flatMap(p=>(p.issues||[]).map(i=>({...i,url:p.url})));
+ const cnt=Object.fromEntries(SEV.map(s=>[s,all.filter(i=>i.severity===s).length]));
+ const yes=b=>b?"Yes":"No";
+ const facts=[["Technical score (guide)",`${sc.technical_score??"–"}/5`],["Pages scanned",pg.length],["Homepage title",home.title||"missing"],["Homepage response",home.response_time_s!=null?home.response_time_s+" s":"–"],
+  ["Analytics & pixels",(home.trackers||[]).join(", ")||"none detected"],["Structured data",(home.schema_types||[]).join(", ")||"none"],["Social links",Object.keys(home.social_links||{}).join(", ")||"none"],["CMS",(home.cms||[]).join(", ")||home.generator||"unknown"],
+  ["robots.txt",yes(rt.exists)+(rt.blocks_everything_for_all?" · blocks all":"")+(rt.bots_blocked_sitewide?.length?` · blocks ${rt.bots_blocked_sitewide.join(", ")}`:"")],["Sitemap",sm.exists?`${sm.urls_listed} URLs`:"No"],["Soft 404",site.soft_404?"Yes (fix)":"No"],["llms.txt",yes(site.llms_txt)]];
+ let cmp="";
+ const host=r=>{try{return new URL(r?.start_url||r?.pages?.[0]?.url).host.replace(/^www\./,"")}catch(e){return ""}};
+ if(S.prev&&host(S.prev)&&host(sc)&&host(S.prev)!==host(sc))cmp=`<p class="mute" style="margin-top:20px">The previous scan is for ${esc(host(S.prev))}, not ${esc(host(sc))}, so there is no comparison. Clear it or load the right file.</p>`;
+ else if(S.prev){const a=issueKeys(S.prev),b=issueKeys(sc);const fixed=[...a].filter(x=>!b.has(x)),neu=[...b].filter(x=>!a.has(x));
+  const rows=fixed.map(x=>["fixed",x]).concat(neu.map(x=>["new",x]));
+  cmp=`<h3 style="margin-top:24px">Since ${esc(S.prev.scanned_at||"last scan")}</h3><p class="mute">${a.size} → ${b.size} issues · technical ${S.prev.technical_score??"–"} → ${sc.technical_score??"–"} · <b style="color:var(--ok)">${fixed.length} fixed</b> · <b style="color:var(--bad)">${neu.length} new</b></p>
+  <details${rows.length<=8?" open":""}><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600">Show ${rows.length} changes</summary><div class="scroll"><table class="stack"><thead><tr><th>Change</th><th>Issue</th><th>Page</th></tr></thead><tbody>${rows.map(([t,x])=>{const [u,...r]=x.split(" | ");return `<tr><td><span class="tag t-${t}">${t}</span></td><td>${esc(r.join(" | "))}</td><td class="u">${esc(u)}</td></tr>`}).join("")||'<tr><td colspan="3" class="mute">No changes</td></tr>'}</tbody></table></div></details>`}
+ const shown=all.filter(i=>sevOn.has(i.severity)&&(!q||(i.issue+" "+i.url).toLowerCase().includes(q))).sort((a,b)=>SEV.indexOf(a.severity)-SEV.indexOf(b.severity));
+ $("#scanBody").innerHTML=`<div class="facts">${facts.map(([k,v])=>`<div class="fact"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`).join("")}</div>${cmp}
+  <h3 style="margin-top:24px">Issues</h3>
+  <div class="sev">${SEV.slice(0,4).map(s=>`<button type="button" class="chip" data-sev="${s}" aria-pressed="${sevOn.has(s)}">${s} <span class="n">${cnt[s]}</span></button>`).join("")}
+   <input id="q" type="search" placeholder="Search issues or pages" value="${esc(q)}" style="max-width:280px"></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Severity</th><th>Issue</th><th>Page</th><th></th></tr></thead><tbody>${shown.slice(0,200).map((i,ix)=>`<tr><td><span class="tag t-${esc(i.severity)}">${esc(i.severity)}</span></td><td>${esc(i.issue)}</td><td class="u">${esc(i.url)}</td><td><button type="button" class="ghost small" data-add="${ix}">Add to plan</button></td></tr>`).join("")||'<tr><td colspan="4" class="mute">No issues match</td></tr>'}</tbody></table></div>`;
+ renderScan.shown=shown;
+}
+const OPT=(v,arr)=>arr.map(x=>`<option${x===v?" selected":""}>${x}</option>`).join("");
+function renderActs(){
+ $("#actBody").innerHTML=S.actions.map((r,i)=>`<tr data-i="${i}"><td><input aria-label="Action" data-f="a" value="${esc(r.a)}"></td>
+  <td><select aria-label="Module" data-f="m">${MODS.map(m=>`<option value="${m.k}"${m.k===r.m?" selected":""}>${esc(m.n)}</option>`).join("")}</select></td>
+  <td><select aria-label="Impact" data-f="i">${OPT(r.i,["H","M","L"])}</select></td><td><select aria-label="Effort" data-f="e">${OPT(r.e,["L","M","H"])}</select></td>
+  <td><select aria-label="Owner" data-f="o">${OPT(r.o,["Client","BrandCraft","Both"])}</select></td><td><input aria-label="By" data-f="d" value="${esc(r.d)}" style="min-width:90px"></td>
+  <td><button type="button" class="x" data-del="${i}" aria-label="Delete action">✕</button></td></tr>`).join("")||`<tr><td colspan="7" class="mute">No actions yet. Add one, or pull from scan issues.</td></tr>`;
+}
+function md(){
+ const t=overall(S.scores),p=overall(S.prevScores),L=[];
+ const lt={bad:"🔴",mid:"🟠",ok:"🟢",na:"—"};
+ L.push(`# ${S.business||"Business"}: ${S.level}`,"",`${S.period||today()} · Prepared by David Kayongo, BrandCraft Inc.`+(S.url?` · ${S.url}`:""),S.market?`Market: ${S.market}`:"","","## Headline","",
+  `**Overall score: ${t??"–"}/100** ${lt[olight(t)]}`+(t!=null&&p!=null?` (${t-p>=0?"▲ +":"▼ "}${t-p} vs last period)`:""),"");
+ if(S.keyNumber)L.push(`**The number that matters most:** ${S.keyNumber}`,"");
+ const tops=[S.top1,S.top2,S.top3].filter(Boolean);if(tops.length)L.push("Top findings:",...tops.map((x,i)=>`${i+1}. ${x}`),"");
+ if(S.opportunity)L.push(`**Opportunity:** ${S.opportunity}`,"");
+ const hasPrev=MODS.some(m=>S.prevScores?.[m.k]!=null);
+ L.push("## Scorecard","",`| Module | Weight | Score | | Reason |${hasPrev?" Last |":""}`,`|---|---|---|---|---|${hasPrev?"---|":""}`);
+ MODS.forEach(m=>{const s=S.scores[m.k],pv=S.prevScores?.[m.k];L.push(`| ${m.n} | ${m.w}% | ${s==null?"not checked":s+"/5"} | ${lt[light(s)]} | ${(S.reasons?.[m.k]||"").replace(/\|/g,"/").replace(/\n/g," ")} |${hasPrev?` ${pv==null?"":pv+"/5 "+arrow(s,pv)} |`:""}`)});
+ const na=MODS.filter(m=>S.scores[m.k]==null).map(m=>m.n);
+ L.push(`| **Overall** | | **${t??"–"}/100** | ${lt[olight(t)]} | ${na.length?"Not checked (weight redistributed): "+na.join(", "):""} |${hasPrev?` ${p??""} |`:""}`,"");
+ if(S.scan){const sc=S.scan,all=(sc.pages||[]).flatMap(pg=>(pg.issues||[]).map(i=>({...i,url:pg.url})));
+  L.push("## Technical scan summary","",`Scanned ${sc.scanned_at} · ${(sc.pages||[]).length} page(s) · source: Observed (BrandCraft seo_scan)`,"",
+   SEV.slice(0,4).map(s=>`${s}: ${all.filter(i=>i.severity===s).length}`).join(" · "),"");
+  all.filter(i=>i.severity==="critical"||i.severity==="high").slice(0,15).forEach(i=>L.push(`- [${i.severity}] ${i.issue} (${i.url})`));L.push("");
+  if(S.prev&&$("#scanBody").textContent.indexOf("no comparison")<0){const a=issueKeys(S.prev),b=issueKeys(sc);L.push(`Since ${S.prev.scanned_at}: ${[...a].filter(x=>!b.has(x)).length} issues fixed, ${[...b].filter(x=>!a.has(x)).length} new.`,"")}}
+ if(S.actions.length){const name=k=>MODS.find(m=>m.k===k)?.n||k;L.push("## Action plan","","| # | Action | Module | Impact | Effort | Owner | By |","|---|---|---|---|---|---|---|",...S.actions.map((r,i)=>`| ${i+1} | ${String(r.a).replace(/\|/g,"/")} | ${name(r.m)} | ${r.i} | ${r.e} | ${r.o} | ${r.d||""} |`),"")}
+ if(S.nextStep)L.push("## Next step","",S.nextStep,"");
+ L.push("## Method & sources","","- Scores 0-5 per module; overall weighted (Technical 15, Traffic 10, Local 15, Content 15, Authority 10, AI 10, Ads 10, Social 15).","- Source labels: Measured / Observed / Indicative.");
+ return L.filter((x,i,a)=>!(x===""&&a[i-1]==="")).join("\n");
+}
+function fillMeta(){document.querySelectorAll("[data-k]").forEach(el=>el.value=S[el.dataset.k]??"");$("#sampleNote").hidden=!S.sample}
+function renderAll(){fillMeta();renderScores();renderMods();renderScan();renderActs();$("#md").textContent=md();save()}
+const light2=()=>{renderScores();$("#md").textContent=md();save()};
+
+// events
+let typing=null;
+document.addEventListener("input",e=>{const el=e.target;
+ if(!typing){snap();typing=setTimeout(()=>typing=null,1200)}else{clearTimeout(typing);typing=setTimeout(()=>typing=null,1200)}
+ if(el.dataset.k){S[el.dataset.k]=el.value;S.sample&&el.dataset.k==="business"&&(S.sample=false);light2()}
+ else if(el.dataset.r){S.reasons[el.dataset.r]=el.value;light2()}
+ else if(el.dataset.f){const i=+el.closest("tr").dataset.i;S.actions[i][el.dataset.f]=el.value;light2()}
+ else if(el.id==="q"){q=el.value.toLowerCase();const pos=el.selectionStart;renderScan();const n=$("#q");n.focus();n.setSelectionRange(pos,pos)}});
+document.addEventListener("change",e=>{const el=e.target;
+ if(el.dataset.pv){snap();S.prevScores=S.prevScores||{};S.prevScores[el.dataset.pv]=el.value===""?null:+el.value;if(el.value==="")delete S.prevScores[el.dataset.pv];renderScores();$("#md").textContent=md();save()}
+ else if(el.dataset.f&&el.tagName==="SELECT"){/* handled by input */}});
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.m){snap();S.scores[b.dataset.m]=b.dataset.v==="na"?null:+b.dataset.v;renderScores();renderMods();$("#md").textContent=md();save();document.querySelector(`[data-m="${b.dataset.m}"][data-v="${b.dataset.v}"]`)?.focus()}
+ else if(b.dataset.sev){sevOn.has(b.dataset.sev)?sevOn.delete(b.dataset.sev):sevOn.add(b.dataset.sev);renderScan()}
+ else if(b.dataset.add!=null){const i=renderScan.shown[+b.dataset.add];snap();S.actions.push(fromIssue(i));renderActs();light2();toast("Added to action plan")}
+ else if(b.dataset.del!=null){snap();S.actions.splice(+b.dataset.del,1);renderActs();light2()}});
+function fromIssue(i){const imp=i.severity==="critical"||i.severity==="high"?"H":i.severity==="medium"?"M":"L";
+ const tech=/analytics|pixel|tag manager/i.test(i.issue)?"ads":"technical";
+ let path="";try{path=new URL(i.url).pathname}catch(e){path=i.url}
+ return {a:`Fix: ${i.issue}${path&&path!=="/"?` on ${path}`:" (homepage)"}`,m:/GPTBot|ClaudeBot|Perplexity/.test(i.issue)?"ai":tech,i:imp,e:"L",o:"BrandCraft",d:""}}
+$("#addAct").onclick=()=>{snap();S.actions.push({a:"",m:"local",i:"H",e:"L",o:"Client",d:""});renderActs();light2();document.querySelector("#actBody tr:last-child input")?.focus()};
+$("#fromScan").onclick=()=>{if(!S.scan)return toast("Load a scan first");snap();const have=new Set(S.actions.map(a=>a.a));let n=0;
+ (S.scan.pages||[]).forEach(p=>(p.issues||[]).filter(i=>i.severity==="critical"||i.severity==="high").forEach(i=>{const a=fromIssue({...i,url:p.url});if(!have.has(a.a)){S.actions.push(a);have.add(a.a);n++}}));
+ renderActs();light2();toast(n?`Added ${n} actions`:"Nothing new to add")};
+$("#sortActs").onclick=()=>{snap();const r={H:0,M:1,L:2},ef={L:0,M:1,H:2};S.actions.sort((a,b)=>(r[a.i]-r[b.i])||(ef[a.e]-ef[b.e]));renderActs();light2()};
+$("#undo").onclick=()=>{if(!hist.length)return;S=JSON.parse(hist.pop());$("#undo").disabled=!hist.length;renderAll()};
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="z"&&!e.shiftKey&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();$("#undo").click()}});
+$("#reset").onclick=()=>{snap();S=BLANK();renderAll();toast("New report started. Undo to go back")};
+const copy=async(txt,msg)=>{try{await navigator.clipboard.writeText(txt);toast(msg)}catch(e){const r=document.createRange();r.selectNodeContents($("#md"));getSelection().removeAllRanges();getSelection().addRange(r);toast("Copy blocked: text selected, press Ctrl+C")}};
+$("#copyMd").onclick=$("#copyTop").onclick=()=>copy(md(),"Report copied as Markdown");
+$("#copyState").onclick=()=>copy(JSON.stringify(S),"Project JSON copied");
+$("#loadState").onclick=()=>{$("#stateBox").hidden=false;$("#stateArea").focus()};
+$("#stateCancel").onclick=()=>$("#stateBox").hidden=true;
+$("#stateGo").onclick=()=>{try{const o=JSON.parse($("#stateArea").value);if(!o.scores)throw 0;snap();S={...BLANK(),...o};$("#stateBox").hidden=true;renderAll();toast("Project loaded")}catch(e){toast("That isn’t a project JSON")}};
+function takeScan(o,which,name){if(!o||!Array.isArray(o.pages))return toast("Not a seo_scan JSON file");snap();
+ if(which==="prev")S.prev=o;else{S.scan=o;if(S.sample){S.prev=null;S.sample=false}if(o.start_url&&(!S.url||S.url.includes(".example")))S.url=o.start_url;if(o.technical_score!=null&&S.scores.technical==null)S.scores.technical=o.technical_score}
+ renderAll();toast(`Loaded ${name||"scan"}`)}
+const readFile=(f,which)=>{if(!f)return;const r=new FileReader();r.onload=()=>{try{takeScan(JSON.parse(r.result),which,f.name)}catch(e){toast("Could not read JSON")}};r.readAsText(f)};
+$("#scanFile").onchange=e=>readFile(e.target.files[0],"scan");
+$("#prevFile").onchange=e=>readFile(e.target.files[0],"prev");
+$("#clearPrev").onclick=()=>{snap();S.prev=null;renderAll()};
+$("#pasteScan").onclick=()=>{$("#pasteBox").hidden=false;$("#pasteArea").focus()};
+$("#pasteCancel").onclick=()=>$("#pasteBox").hidden=true;
+$("#pasteGo").onclick=()=>{try{takeScan(JSON.parse($("#pasteArea").value),"scan","pasted scan");$("#pasteBox").hidden=true}catch(e){toast("Could not read JSON")}};
+[["#drop1","scan"],["#drop2","prev"]].forEach(([id,w])=>{const z=$(id);
+ z.addEventListener("dragover",e=>{e.preventDefault();z.classList.add("on")});z.addEventListener("dragleave",()=>z.classList.remove("on"));
+ z.addEventListener("drop",e=>{e.preventDefault();z.classList.remove("on");readFile(e.dataTransfer.files[0],w)})});
+renderAll();
+}
+</script>
+</body>
+</html>
