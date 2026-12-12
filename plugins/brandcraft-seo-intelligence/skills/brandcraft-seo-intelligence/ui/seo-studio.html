@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEO studio</title>
+<meta name="claude:search" content="An SEO and digital-marketing workspace for client projects. A dark icon rail and tools sidebar lead to a domain overview with AI search and SEO metric cards, site audit from a scan file, keyword positions, Search Console CSV analysis, AI assistant visibility grid, local SEO, content plan, ads, social and backlink trackers, competitor comparison and a scored report you copy as Markdown. Similar in layout to SEO suites and domain analytics dashboards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Sofia+Sans+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#0c0a09,#f4efea);--mute:light-dark(#5f5853,#b3aaa3);--rule:light-dark(#e6e1dd,#352b27);--soft:light-dark(#f6f3f1,#1b1411);--card:light-dark(#fff,#18110e);--acc:#ff4a1c;--ok:light-dark(#11804a,#47c98a);--mid:light-dark(#b86e00,#f0a636);--bad:light-dark(#d62d0b,#ff6a45);--rail:#0c0a09}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--soft);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(28px,3.6vw,44px)}h2{font-size:26px}h3{font-size:20px}
+p{margin:.3em 0}a{color:inherit}
+input,select,textarea,button{font:inherit;font-size:16px;color:inherit}
+input,select,textarea{background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:8px 10px;min-height:44px;width:100%}
+textarea{min-height:70px;resize:vertical}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button{background:var(--ink);color:var(--bg);border:0;border-radius:6px;padding:9px 14px;min-height:44px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button.g{background:transparent;color:var(--ink);border:1px solid var(--rule)}
+button.a{background:var(--acc);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+label{font-size:14px;color:var(--mute);display:block;margin-bottom:4px}
+.mute{color:var(--mute)}.sm{font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sp{justify-content:space-between}
+/* shell */
+.app{display:grid;grid-template-columns:84px 232px minmax(0,1fr);min-height:100%}
+.rail{background:var(--rail);color:#d8d1cb;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;align-items:stretch;padding:10px 8px;gap:4px}
+.logo{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;color:#fff;font-size:20px;text-align:center;padding:8px 0 14px}
+.logo i{color:var(--acc);font-style:normal}
+.rail a{display:grid;justify-items:center;gap:3px;padding:9px 2px;border-radius:8px;text-decoration:none;font-size:13px;line-height:1.15;text-align:center;color:#d8d1cb}
+.rail a:hover{background:#221b18}
+.rail a[aria-current=true]{background:var(--acc);color:#fff}
+.rail svg,.side svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.side{background:var(--bg);border-right:1px solid var(--rule);position:sticky;top:0;height:100vh;overflow-y:auto;padding:16px 10px}
+.side h4{margin:18px 10px 6px;font-size:14px;color:var(--mute);font-weight:600}
+.side h4:first-child{margin-top:0}
+.side a{display:flex;align-items:center;min-height:40px;padding:6px 10px;border-radius:6px;text-decoration:none}
+.side a:hover{background:var(--soft)}
+.side a[aria-current=true]{background:var(--soft);font-weight:600;box-shadow:inset 3px 0 0 var(--acc)}
+.side .n{margin-left:auto;font-size:13px;color:var(--mute)}
+main{min-width:0;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:6;background:var(--bg);border-bottom:1px solid var(--rule);padding:10px max(2.5vw,16px);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.top .proj{flex:1 1 260px;display:flex;gap:8px}
+.top .proj select{max-width:360px}
+.mnav{display:none}
+.page{padding:20px max(2.5vw,16px) 48px;max-width:1320px;width:100%}
+.crumb{font-size:14px;color:var(--mute);margin-bottom:6px}
+.hd{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 14px;min-height:40px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--rule);margin:6px 0 18px;overflow-x:auto}
+.tabs a{flex:none;padding:10px 12px;text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+.tabs a[aria-current=true]{border-color:var(--acc)}
+/* cards */
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:18px;min-width:0}
+.card>h3{margin-bottom:10px}
+.pill{display:inline-block;font-weight:600;font-size:14px;padding:4px 12px;border-radius:6px 6px 6px 0;margin:-18px 0 12px -18px;border-radius:10px 0 10px 0}
+.p-ai{background:#ffe2d8;color:#7a1d05}.p-seo{background:var(--ink);color:var(--bg)}
+:root[data-theme=dark] .p-ai{background:#4a1a0c;color:#ffd7ca}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .p-ai{background:#4a1a0c;color:#ffd7ca}}
+.seo{container-type:inline-size}
+.mx{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+.m{padding:10px 14px 12px;border-left:1px solid var(--rule);border-top:1px solid var(--rule)}
+.m:nth-child(4n+1){border-left:0}.m:nth-child(-n+4){border-top:0}
+@container (max-width:620px){.mx{grid-template-columns:repeat(2,minmax(0,1fr))}.m:nth-child(n){border-left:1px solid var(--rule);border-top:1px solid var(--rule)}.m:nth-child(odd){border-left:0}.m:nth-child(-n+2){border-top:0}}
+.m a{text-decoration:none;display:block}
+.m .k{font-size:14px;color:var(--mute);display:flex;gap:6px;align-items:center}
+.m .v{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:32px;line-height:1.1;font-variant-numeric:tabular-nums}
+.m .s{font-size:13px;color:var(--mute)}
+.m .add{color:var(--acc);font-weight:600;font-size:15px}
+.src{font-size:11px;font-weight:700;border-radius:3px;padding:1px 5px;color:#fff;vertical-align:middle}
+.src-M{background:var(--ok)}.src-O{background:#3d5a80}.src-I{background:var(--mid)}
+.mass{background:var(--acc);color:#fff;border-radius:10px;padding:18px 20px;display:flex;flex-direction:column;justify-content:space-between;min-height:220px}
+.mass .big{font-size:clamp(84px,9vw,128px)}
+.mass .big small{font-size:.3em;opacity:.85}
+.eng{display:grid;grid-template-columns:minmax(0,1fr) 70px 70px;gap:6px 10px;align-items:center;font-size:15px}
+.eng .h{font-size:13px;color:var(--mute)}
+.eng .num{text-align:right;font-variant-numeric:tabular-nums}
+.dial{display:flex;gap:16px;align-items:center;margin-bottom:12px}
+.dial svg{width:84px;height:84px;flex:none}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
+.d-bad{background:var(--bad)}.d-mid{background:var(--mid)}.d-ok{background:var(--ok)}.d-na{background:var(--rule)}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.4em;gap:10px;align-items:center;margin:6px 0}
+.track{height:22px;background:var(--soft);border-radius:4px;position:relative;overflow:hidden}
+.fill{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:4px}
+.fill.acc{background:var(--acc)}
+.prevt{position:absolute;top:-2px;bottom:-2px;width:3px;background:var(--acc)}
+.num{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+.hist{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:18px}
+.hist div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;font-size:13px}
+.hist i{display:block;width:100%;max-width:56px;background:var(--ink);border-radius:4px 4px 0 0}
+.hist div:last-child i{background:var(--acc)}
+/* tables */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--rule);vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:600;white-space:nowrap}
+td input,td select{min-height:40px;padding:6px 8px;min-width:70px}
+td.c{font-variant-numeric:tabular-nums;white-space:nowrap}
+td.u{overflow-wrap:anywhere;font-size:14px;color:var(--mute)}
+.x{background:transparent;color:var(--mute);border:1px solid var(--rule);width:40px;min-height:40px;padding:0}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 7px;border-radius:4px;color:#fff;white-space:nowrap}
+.t-critical,.t-new,.t-absent{background:var(--bad)}.t-high{background:#b4400f}.t-medium{background:var(--mid)}.t-low{background:var(--mute)}.t-fixed,.t-cited{background:var(--ok)}.t-mentioned{background:#3d5a80}
+.cell{width:100%;min-height:40px;border-radius:6px;font-size:13px;font-weight:700;padding:4px;border:1px solid var(--rule);background:var(--bg);color:var(--mute)}
+.cell.absent{background:var(--bad);color:#fff;border-color:transparent}.cell.mentioned{background:#3d5a80;color:#fff;border-color:transparent}.cell.cited{background:var(--ok);color:#fff;border-color:transparent}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{background:transparent;color:var(--ink);border:1px solid var(--rule);min-width:42px;padding:6px 0;flex:1}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chk{display:grid;gap:6px}
+.chk button{justify-content:flex-start;text-align:left;background:transparent;color:var(--ink);border:1px solid var(--rule);font-weight:500;gap:10px}
+.chk button::before{content:"";width:18px;height:18px;border:2px solid var(--mute);border-radius:4px;flex:none}
+.chk button[aria-pressed=true]::before{background:var(--ok);border-color:var(--ok);box-shadow:inset 0 0 0 3px var(--card)}
+.prog{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;margin:6px 0 12px}.prog i{display:block;height:100%;background:var(--ok)}
+.empty{border:2px dashed var(--rule);border-radius:10px;padding:22px;display:grid;gap:10px;justify-items:start}
+.file{position:relative;overflow:hidden}.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.note{font-size:13px;color:var(--mute);margin-top:6px}
+pre{background:var(--soft);border-radius:8px;padding:14px;max-height:480px;overflow:auto;font-size:13px;white-space:pre-wrap}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.toast.on{opacity:1}
+dialog{border:1px solid var(--rule);border-radius:12px;background:var(--card);color:var(--ink);padding:20px;width:min(560px,94vw)}
+dialog::backdrop{background:#0008}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px}
+.kpi div{background:var(--soft);border-radius:8px;padding:12px}
+.kpi b{display:block;font-family:"Sofia Sans Condensed",sans-serif;font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+.ovg{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1.9fr)}
+.split{grid-template-columns:minmax(0,var(--a)) minmax(0,var(--b))}
+@media(max-width:1400px){.ovg{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}.ovg>.card:last-child{grid-column:1/-1}}
+@media(max-width:1000px){.split{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.ovg{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1100px){.app{grid-template-columns:84px minmax(0,1fr)}.side{display:none}}
+@media(max-width:700px){.app{grid-template-columns:minmax(0,1fr)}.rail{display:none}.mnav{display:flex;gap:4px;overflow-x:auto;width:100%;order:3}.mnav a{flex:none;padding:8px 12px;border:1px solid var(--rule);border-radius:999px;text-decoration:none;font-size:14px}.mnav a[aria-current=true]{background:var(--ink);color:var(--bg)}.bar{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 3em}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="app">
+ <nav class="rail" id="rail" aria-label="Sections"></nav>
+ <nav class="side" id="side" aria-label="Tools"></nav>
+ <main>
+  <div class="top">
+   <div class="proj"><label for="proj" class="mute" style="position:absolute;left:-9999px">Project</label><select id="proj" aria-label="Project"></select><button class="g" id="newProj">New project</button></div>
+   <div class="row"><button class="g" id="undo" disabled>Undo</button><button class="g" id="dataBtn">Data</button><button class="a" id="copyTop">Copy report</button></div>
+   <nav class="mnav" id="mnav" aria-label="Tools"></nav>
+  </div>
+  <div class="page" id="page">Loading…</div>
+ </main>
+</div>
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+const fmt=n=>n==null||n===""||isNaN(n)?"–":(+n>=1e6?(n/1e6).toFixed(1)+"M":+n>=1e4?(n/1e3).toFixed(1)+"K":(+n).toLocaleString("en-GB",{maximumFractionDigits:1}));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const LS="bc-seo-studio-v1";
+
+const IC={overview:"M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",seo:"M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14zM16 16l5 5",ai:"M12 3l2 6l6 2l-6 2l-2 6l-2-6l-6-2l6-2z",traffic:"M5 20V10M12 20V4M19 20v-7",local:"M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 8a2 2 0 1 0 0 4a2 2 0 0 0 0-4z",content:"M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6",ads:"M4 10v4h3l6 4V6l-6 4zM16 9a4 4 0 0 1 0 6",social:"M4 5h16v11H9l-5 4z",report:"M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"};
+const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
+const GROUPS=[
+ {k:"overview",n:"Overview",tools:[["overview","Domain overview"],["compare","Compare domains"]]},
+ {k:"seo",n:"SEO",tools:[["audit","Site audit"],["keywords","Keywords & positions"],["backlinks","Backlinks"]]},
+ {k:"ai",n:"AI search",tools:[["ai","AI visibility"]]},
+ {k:"traffic",n:"Traffic & Market",tools:[["traffic","Search Console & KPIs"]]},
+ {k:"local",n:"Local",tools:[["local","Local SEO"]]},
+ {k:"content",n:"Content",tools:[["content","Content plan"]]},
+ {k:"ads",n:"Ads",tools:[["ads","Ad intelligence"]]},
+ {k:"social",n:"Social",tools:[["social","Social benchmark"]]},
+ {k:"report",n:"Reports",tools:[["report","Scorecard & report"]]}];
+const TOOL=Object.fromEntries(GROUPS.flatMap(g=>g.tools.map(([id,n])=>[id,{n,g:g.k}])));
+const MODS=[{k:"technical",n:"Technical & On-page",w:15,r:"audit"},{k:"traffic",n:"Traffic & Market",w:10,r:"traffic"},{k:"local",n:"Local SEO",w:15,r:"local"},{k:"content",n:"Content",w:15,r:"content"},{k:"authority",n:"Backlinks & Authority",w:10,r:"backlinks"},{k:"ai",n:"AI Search & SERP",w:10,r:"ai"},{k:"ads",n:"Ads",w:10,r:"ads"},{k:"social",n:"Social media",w:15,r:"social"}];
+const ENGINES=["ChatGPT","Google AI Overview","Google AI Mode","Gemini","Perplexity","Copilot","Claude"];
+const SEV=["critical","high","medium","low"];
+const SRC=["Measured","Observed","Indicative"];
+const LANGS=["EN","FR","RW","SW","LG","other"];
+const MARKETS=["Rwanda","Uganda","DR Congo","Kenya","Tanzania","Burundi","Worldwide"];
+const GBP=["Profile exists and is claimed","Correct name (no keyword stuffing)","Accurate primary + secondary categories","Address / service area correct","Phone and website link correct","Hours (incl. special hours) match website","10+ recent real photos, logo, cover","Description with main service + place","Products / services filled in","Posted an update in the last 30 days","Owner replies to reviews","Q&A answered"];
+const AIREADY=["Search/answer bots not blocked in robots.txt","Site indexed in Bing (Bing Webmaster Tools)","Organization / LocalBusiness schema with sameAs links","About page: founders, credentials, address","FAQ / question-led headings with direct answers","Prices or ranges stated in text","Listed on directories AI answers cite","Brand description accurate when asked “What is [brand]?”"];
+const TECHMAN=["PageSpeed Insights mobile checked (LCP, INP, CLS recorded)","site: search shows key pages indexed","Ranks #1 for own brand name","Mobile view checked in browser","Search Console verified","GA4 conversions defined (form, call, WhatsApp)","Rich Results Test passes on key pages","404 page helps users back"];
+const CONTENTQ=["One page per main service","Location pages for each city served","Clear in 5 seconds: what, who, where, why","Proof: case studies, testimonials, certifications","CTA visible on mobile (call / WhatsApp / form)","Content in the languages customers search","Blog / news updated in last 60 days","Named authors / team with credentials"];
+
+/* ---------- tables schema ---------- */
+const T={
+ keywords:{cols:[["kw","Keyword","t"],["lang","Lang","s",LANGS],["intent","Intent","s",["Transactional","Commercial","Informational","Navigational"]],["vol","Volume","t"],["src","Source","s",SRC],["pos","Position","n"],["prev","Last","n"],["url","Target page","t"],["best","Top competitor","t"]],calc:[["Δ",r=>r.pos&&r.prev?(r.prev-r.pos>0?"▲ "+(r.prev-r.pos):r.prev-r.pos<0?"▼ "+(r.pos-r.prev):"●"):""]],blank:{lang:"EN",intent:"Transactional",src:"Observed"}},
+ backlinks:{cols:[["who","Domain","t"],["tool","Tool","t"],["auth","Authority","n"],["rd","Ref. domains","n"],["bl","Backlinks","n"],["date","Seen","t"]],blank:{tool:"",date:""}},
+ links:{cols:[["site","Target site","t"],["type","Type","s",["Directory","PR / news","Partner","Association","Guest article","Event","Unlinked mention","University / careers"]],["why","Why relevant","t"],["status","Status","s",["To do","Asked","Won","Lost"]]],blank:{type:"Directory",status:"To do"}},
+ reviews:{cols:[["who","Business","t"],["rating","Rating","n"],["count","Reviews","n"],["r90","Last 90 days","n"],["reply","Replies %","n"],["pack","In 3-pack (of N)","t"]]},
+ nap:{cols:[["source","Source","t"],["name","Name","t"],["addr","Address","t"],["phone","Phone","t"],["match","Matches?","s",["Yes","Partly","No"]]],blank:{match:"Yes"}},
+ ads:{cols:[["who","Advertiser","t"],["plat","Platform","s",["Google","Meta","LinkedIn","TikTok","YouTube","Other"]],["active","Active ads","n"],["first","First seen","t"],["msg","Offer / message","t"],["land","Landing page","t"]],blank:{plat:"Meta"}},
+ social:{cols:[["who","Brand","t"],["plat","Platform","s",["Instagram","Facebook","LinkedIn","TikTok","X","YouTube","WhatsApp"]],["fol","Followers","n"],["p30","Posts / 30 days","n"],["eng","Avg interactions / post","n"]],calc:[["Eng. rate",r=>r.fol&&r.eng?(r.eng/r.fol*100).toFixed(2)+"%":""]],blank:{plat:"Instagram"}},
+ content:{cols:[["title","Title","t"],["kw","Target keyword","t"],["fmt","Format","s",["Service page","Location page","Blog post","FAQ","Case study","Video","Landing page"]],["lang","Lang","s",LANGS],["status","Status","s",["Idea","Brief","Draft","Live"]],["url","URL","t"]],blank:{fmt:"Service page",lang:"EN",status:"Idea"}},
+ kpis:{cols:[["period","Period","t"],["metric","Metric","s",["Users","Sessions","Organic clicks","Impressions","Conversions","Calls","WhatsApp clicks","Form leads","GBP views","GBP calls","Direction requests","Ad spend","Cost per lead"]],["value","Value","n"],["src","Source","s",SRC],["note","Note","t"]],blank:{metric:"Users",src:"Measured"}},
+ competitors:{cols:[["name","Name","t"],["domain","Domain","t"]]},
+ actions:{cols:[["a","Action","t"],["m","Module","s",MODS.map(m=>m.n)],["i","Impact","s",["H","M","L"]],["e","Effort","s",["L","M","H"]],["o","Owner","s",["Client","BrandCraft","Both"]],["d","By","t"]],blank:{m:"Local SEO",i:"H",e:"L",o:"BrandCraft"}}
+};
+
+/* ---------- sample ---------- */
+const SAMPLE=()=>({id:"sample",sample:true,name:"Umurage Accounting (sample)",domain:"umurage-accounting.example",market:"Rwanda",langs:"EN, RW, FR",currency:"RWF",period:"December 2026",level:"Monthly Performance Report",
+ competitors:[{name:"Kigali Ledger Partners",domain:"kigaliledger.example"},{name:"Imboni Tax Advisors",domain:"imbonitax.example"}],
+ scan:{tool:"BrandCraft seo_scan 1.0",start_url:"https://umurage-accounting.example",scanned_at:"2026-12-12 09:14 UTC",technical_score:2,site:{robots_txt:{exists:true,bots_blocked_sitewide:["GPTBot"]},sitemap:{exists:false,urls_listed:0},llms_txt:false,soft_404:true},
+  pages:[{url:"https://umurage-accounting.example/",status:200,response_time_s:2.4,title:"Home",h1:["Welcome to our website"],schema_types:[],trackers:["Meta Pixel"],cms:["WordPress"],social_links:{Facebook:[1],Instagram:[1]},issues:[{severity:"high",issue:"Generic title 'Home'"},{severity:"high",issue:"Missing meta description"},{severity:"high",issue:"No Google Analytics 4 / Tag Manager detected"},{severity:"medium",issue:"No structured data (JSON-LD schema)"},{severity:"medium",issue:"Server response 2.4 s (aim < 1.5 s)"},{severity:"medium",issue:"9 of 14 images missing alt text"}]},
+  {url:"https://umurage-accounting.example/services/",status:200,title:"Services – Umurage",issues:[{severity:"medium",issue:"Light content (212 words)"},{severity:"medium",issue:"No canonical tag"}]},
+  {url:"https://umurage-accounting.example/contact/",status:200,title:"Contact – Umurage",issues:[{severity:"high",issue:"No H1 heading"},{severity:"medium",issue:"No clickable phone, email or WhatsApp link"}]},
+  {url:"https://umurage-accounting.example/old-offer/",status:404,issues:[{severity:"critical",issue:"HTTP 404 (broken page linked from the site)"}]}]},
+ prevScan:{scanned_at:"2026-11-12 08:50 UTC",technical_score:1,start_url:"https://umurage-accounting.example",pages:[{url:"https://umurage-accounting.example/",issues:[{severity:"critical",issue:"Page served over http (no HTTPS)"},{severity:"high",issue:"Generic title 'Home'"},{severity:"high",issue:"Missing meta description"},{severity:"high",issue:"No Google Analytics 4 / Tag Manager detected"}]}]},
+ gsc:{period:"14 Nov – 11 Dec 2026",queries:[
+  {q:"umurage accounting",clicks:41,impr:120,ctr:34.2,pos:1.2},{q:"accounting firm kigali",clicks:6,impr:880,ctr:0.7,pos:11.4},{q:"tax consultant rwanda",clicks:3,impr:610,ctr:0.5,pos:14.8},
+  {q:"company registration rwanda",clicks:2,impr:1400,ctr:0.1,pos:23.5},{q:"audit firms in rwanda",clicks:4,impr:390,ctr:1.0,pos:9.1},{q:"payroll services kigali",clicks:5,impr:140,ctr:3.6,pos:4.2},
+  {q:"cabinet comptable kigali",clicks:1,impr:95,ctr:1.1,pos:8.7},{q:"rra tax filing help",clicks:0,impr:260,ctr:0,pos:18.2}],pages:[]},
+ kpis:[{period:"Nov 2026",metric:"WhatsApp clicks",value:18,src:"Measured",note:"Meta Business Suite"},{period:"Dec 2026",metric:"WhatsApp clicks",value:24,src:"Measured",note:"Meta Business Suite"}],
+ ai:{queries:[{q:"best accounting firm in Kigali",lang:"EN",who:"Kigali Ledger Partners",r:{"ChatGPT":"absent","Google AI Overview":"absent","Perplexity":"mentioned","Gemini":"absent"}},
+  {q:"who can help with RRA tax filing",lang:"EN",who:"Imboni Tax Advisors",r:{"ChatGPT":"absent","Google AI Overview":"absent","Perplexity":"absent"}},
+  {q:"meilleur cabinet comptable à Kigali",lang:"FR",who:"Kigali Ledger Partners",r:{"ChatGPT":"absent","Perplexity":"cited"}},
+  {q:"What is Umurage Accounting?",lang:"EN",who:"",r:{"ChatGPT":"mentioned","Perplexity":"cited","Gemini":"absent"}}]},
+ checks:{gbp:{0:false,1:true,2:true,3:true,4:true},aiready:{2:false,6:true},techman:{0:true,4:true},contentq:{0:false,2:true,4:true}},
+ tables:{keywords:[{kw:"accounting firm kigali",lang:"EN",intent:"Transactional",vol:"Trends: steady",src:"Observed",pos:11,prev:14,url:"/services/",best:"Kigali Ledger Partners"},{kw:"tax consultant rwanda",lang:"EN",intent:"Transactional",vol:"",src:"Measured",pos:15,prev:15,url:"/services/",best:"Imboni Tax Advisors"},{kw:"cabinet comptable kigali",lang:"FR",intent:"Transactional",vol:"",src:"Measured",pos:9,prev:12,url:"/",best:""}],
+  backlinks:[{who:"umurage-accounting.example",tool:"Free checker",auth:8,rd:6,bl:31,date:"12 Dec 2026"},{who:"kigaliledger.example",tool:"Free checker",auth:21,rd:34,bl:410,date:"12 Dec 2026"},{who:"imbonitax.example",tool:"Free checker",auth:14,rd:17,bl:96,date:"12 Dec 2026"}],
+  links:[{site:"ICPAR members directory",type:"Association",why:"Sector body; trusted local link",status:"To do"},{site:"Local business news site",type:"PR / news",why:"Tax-season explainer",status:"Asked"}],
+  reviews:[{who:"Umurage Accounting",rating:4.5,count:4,r90:1,reply:0,pack:"0 of 8"},{who:"Kigali Ledger Partners",rating:4.7,count:38,r90:7,reply:80,pack:"6 of 8"},{who:"Imboni Tax Advisors",rating:4.2,count:15,r90:3,reply:40,pack:"2 of 8"}],
+  nap:[{source:"Website footer",name:"Umurage Accounting Ltd",addr:"KG 9 Ave, Kigali",phone:"+250 788 000 555",match:"Yes"},{source:"Google profile",name:"Umurage Accounting",addr:"KG 9 Ave, Kigali",phone:"+250 788 000 556",match:"No"},{source:"Facebook",name:"Umurage Accounting",addr:"Kigali",phone:"+250 788 000 555",match:"Partly"}],
+  ads:[{who:"Umurage Accounting",plat:"Meta",active:2,first:"Nov 2026",msg:"Free tax health check",land:"/contact/"},{who:"Kigali Ledger Partners",plat:"Google",active:4,first:"Sep 2026",msg:"Bookkeeping from a monthly fee",land:"/pricing"}],
+  social:[{who:"Umurage Accounting",plat:"Instagram",fol:1240,p30:12,eng:31},{who:"Umurage Accounting",plat:"Facebook",fol:860,p30:0,eng:0},{who:"Kigali Ledger Partners",plat:"LinkedIn",fol:3900,p30:9,eng:64}],
+  content:[{title:"Company registration in Rwanda: steps and costs",kw:"company registration rwanda",fmt:"Service page",lang:"EN",status:"Brief",url:""},{title:"Cabinet comptable à Kigali",kw:"cabinet comptable kigali",fmt:"Landing page",lang:"FR",status:"Idea",url:""}],
+  kpis:[],competitors:[],actions:[{a:"Claim and complete the Google Business Profile",m:"Local SEO",i:"H",e:"L",o:"Client",d:"19 Dec"},{a:"Fix phone number mismatch on Google profile",m:"Local SEO",i:"H",e:"L",o:"Client",d:"19 Dec"},{a:"Install GA4 and Search Console",m:"Technical & On-page",i:"H",e:"L",o:"BrandCraft",d:"19 Dec"},{a:"Rewrite homepage title: Accounting Firm in Kigali | Umurage",m:"Technical & On-page",i:"H",e:"L",o:"BrandCraft",d:"22 Dec"}]},
+ scores:{technical:2,traffic:2,local:1,content:3,authority:1,ai:2,ads:3,social:3},prevScores:{technical:1,traffic:2,local:1,content:2,authority:1,ai:1,ads:3,social:3},
+ reasons:{technical:"HTTPS fixed; generic titles, no GA4 and a broken page remain.",local:"Profile shows wrong phone; 4 reviews vs 38 for the leader.",ai:"Mentioned in 3 of 13 tested answers; GPTBot blocked.",authority:"6 referring domains (Indicative) vs 34 for the leader."},
+ f:{keyNumber:"You appear in Google’s map results for 0 of your 8 main searches; your top competitor appears for 6.",opportunity:"Fixing the Google profile is the fastest route to calls from ‘accountant Kigali’ searches.",top1:"Google profile phone number doesn’t match the website.",top2:"880 monthly impressions for ‘accounting firm kigali’ at position 11: one step from page 1.",top3:"AI assistants recommend competitors for 3 of 4 tested questions.",nextStep:"30-minute walkthrough call, then a 3-month Local SEO sprint."},
+ history:[{date:"Oct 2026",overall:31},{date:"Nov 2026",overall:35}]});
+const BLANK=(name,domain)=>({id:uid(),name:name||"New project",domain:domain||"",market:"Rwanda",langs:"EN",currency:"RWF",period:today(),level:"Full SEO & Marketing Report",competitors:[],scan:null,prevScan:null,gsc:{period:"",queries:[],pages:[]},kpis:[],ai:{queries:[]},checks:{},tables:Object.fromEntries(Object.keys(T).map(k=>[k,[]])),scores:Object.fromEntries(MODS.map(m=>[m.k,null])),prevScores:{},reasons:{},f:{},history:[]});
+
+/* ---------- state ---------- */
+let DB;try{DB=JSON.parse(localStorage.getItem(LS))}catch(e){}
+if(!DB||!Array.isArray(DB.projects)||!DB.projects.length){DB={projects:[SAMPLE()],cur:"sample"};
+ try{const old=JSON.parse(localStorage.getItem("bc-seo-builder-v1"));if(old&&old.scores&&!old.sample){const p=fromBuilder(old);DB.projects.unshift(p);DB.cur=p.id}}catch(e){}}
+function fromBuilder(o){const p=BLANK(o.business,(o.url||"").replace(/^https?:\/\//,"").replace(/\/$/,""));Object.assign(p,{level:o.level||p.level,period:o.period||p.period,market:o.market||p.market,scan:o.scan||null,prevScan:o.prev||null,scores:{...p.scores,...o.scores},prevScores:o.prevScores||{},reasons:o.reasons||{},f:{keyNumber:o.keyNumber,opportunity:o.opportunity,top1:o.top1,top2:o.top2,top3:o.top3,nextStep:o.nextStep}});
+ p.tables.actions=(o.actions||[]).map(a=>({a:a.a,m:MODS.find(m=>m.k===a.m)?.n||"Local SEO",i:a.i,e:a.e,o:a.o,d:a.d}));return p}
+const P=()=>DB.projects.find(p=>p.id===DB.cur)||DB.projects[0];
+function norm(p){p.tables=p.tables||{};for(const k of Object.keys(T))p.tables[k]=p.tables[k]||[];p.checks=p.checks||{};p.ai=p.ai||{queries:[]};p.gsc=p.gsc||{queries:[],pages:[]};p.f=p.f||{};p.history=p.history||[];p.scores=p.scores||{};p.prevScores=p.prevScores||{};p.reasons=p.reasons||{};
+ if(p.competitors?.length&&!p.tables.competitors.length)p.tables.competitors=p.competitors;return p}
+DB.projects.forEach(norm);
+let hist=[];
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(DB))}catch(e){}};
+const snap=()=>{hist.push(JSON.stringify(DB));if(hist.length>80)hist.shift();$("#undo").disabled=false};
+const toast=t=>{const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),2000)};
+const comps=p=>p.tables.competitors.filter(c=>c.name||c.domain);
+
+/* ---------- calculations ---------- */
+function overall(sc){const used=MODS.filter(m=>sc&&sc[m.k]!=null&&sc[m.k]!=="");if(!used.length)return null;const tw=used.reduce((a,m)=>a+m.w,0);return Math.round(used.reduce((a,m)=>a+sc[m.k]/5*m.w*100/tw,0))}
+const light=s=>s==null?"na":s<=2?"bad":s<4?"mid":"ok";
+const olight=t=>t==null?"na":t<50?"bad":t<75?"mid":"ok";
+const arrow=(a,b)=>a==null||b==null?"":a>b?"▲":a<b?"▼":"●";
+function aiStats(p){const e={};let t=0,m=0,c=0;ENGINES.forEach(n=>e[n]={t:0,m:0,c:0});
+ p.ai.queries.forEach(q=>Object.entries(q.r||{}).forEach(([n,s])=>{if(!e[n]||!s)return;e[n].t++;t++;if(s==="mentioned"){e[n].m++;m++}if(s==="cited"){e[n].m++;e[n].c++;m++;c++}}));
+ return {e,t,m,c,vis:t?Math.round(m/t*100):null}}
+function gscStats(p){const q=p.gsc.queries||[];if(!q.length)return null;const clicks=q.reduce((a,r)=>a+(+r.clicks||0),0),impr=q.reduce((a,r)=>a+(+r.impr||0),0);
+ const wpos=impr?q.reduce((a,r)=>a+(+r.pos||0)*(+r.impr||0),0)/impr:null;
+ const brand=(p.brand||(p.name||"").replace(/\(sample\)/i,"").trim().split(/\s+/)[0]||"").toLowerCase().split(",").map(w=>w.trim()).filter(w=>w.length>2);
+ const isBrand=r=>brand.some(b=>r.q.toLowerCase().includes(b));
+ const nb=q.filter(r=>!isBrand(r));
+ const med=[...q].map(r=>+r.impr||0).sort((a,b)=>a-b)[Math.floor(q.length/2)]||0;
+ const exp=pos=>pos<=1.5?25:pos<=2.5?14:pos<=3.5?9:pos<=5.5?5:pos<=10.5?2:.6;
+ return {clicks,impr,ctr:impr?clicks/impr*100:0,pos:wpos,n:q.length,p1:q.filter(r=>r.pos<=10).length,
+  brandClicks:q.filter(isBrand).reduce((a,r)=>a+(+r.clicks||0),0),nbClicks:nb.reduce((a,r)=>a+(+r.clicks||0),0),
+  striking:q.filter(r=>r.pos>3&&r.pos<=20&&r.impr>=med).sort((a,b)=>b.impr-a.impr),
+  lowctr:q.filter(r=>r.pos<=10&&r.impr>=med&&r.ctr<exp(r.pos)/2).sort((a,b)=>b.impr-a.impr),
+  top:[...q].sort((a,b)=>b.clicks-a.clicks||b.impr-a.impr)}}
+const pct=(o)=>{const v=Object.values(o||{}).filter(Boolean).length;return v};
+function chkPct(p,name,items){return Math.round(items.reduce((a,_,i)=>a+(p.checks[name]?.[i]?1:0),0)/items.length*100)}
+function suggest(p){const s={};if(p.scan?.technical_score!=null)s.technical=p.scan.technical_score;const a=aiStats(p);if(a.t)s.ai=Math.min(5,Math.round(a.m/a.t*5));
+ const g=chkPct(p,"gbp",GBP);if(Object.keys(p.checks.gbp||{}).length)s.local=Math.round(g/20);const c=chkPct(p,"contentq",CONTENTQ);if(Object.keys(p.checks.contentq||{}).length)s.content=Math.round(c/20);return s}
+const match=(row,who)=>{const a=(row.who||row.name||"").toLowerCase(),n=(who.name||"").toLowerCase(),d=(who.domain||"").toLowerCase();return a&&((n&&(a.includes(n)||n.includes(a)))||(d&&(a.includes(d)||d.includes(a))))};
+function entities(p){return [{name:p.name.replace(/ \(sample\)$/,""),domain:p.domain,me:true},...comps(p)]}
+function issues(scan){return (scan?.pages||[]).flatMap(pg=>(pg.issues||[]).map(i=>({...i,url:pg.url})))}
+const ikeys=s=>new Set(issues(s).map(i=>i.url+" | "+i.issue));
+const hostOf=r=>{try{return new URL(r?.start_url||r?.pages?.[0]?.url).host.replace(/^www\./,"")}catch(e){return ""}};
+
+/* ---------- ui helpers ---------- */
+const SRCB=s=>s?`<span class="src src-${s[0]}" title="${s}">${s[0]}</span>`:"";
+function metric(k,v,sub,src,route,addTxt){return `<div class="m"><a href="#${route}"><div class="k">${esc(k)} ${v==null?"":SRCB(src)}</div>${v==null?`<div class="add" style="padding:8px 0">${esc(addTxt||"Add data")} →</div>`:`<div class="v">${esc(v)}</div><div class="s">${esc(sub||"")}</div>`}</a></div>`}
+function tbl(name,opt={}){const p=P(),t=T[name],rows=p.tables[name];
+ const head=t.cols.map(c=>`<th>${esc(c[1])}</th>`).join("")+(t.calc||[]).map(c=>`<th>${esc(c[0])}</th>`).join("")+"<th></th>";
+ const body=rows.map((r,i)=>`<tr>${t.cols.map(([k,l,ty,o])=>`<td>${ty==="s"?`<select data-t="${name}" data-r="${i}" data-c="${k}" data-key="${name}-${i}-${k}" aria-label="${esc(l)}">${o.map(x=>`<option${x==r[k]?" selected":""}>${esc(x)}</option>`).join("")}</select>`:`<input data-t="${name}" data-r="${i}" data-c="${k}" data-key="${name}-${i}-${k}" aria-label="${esc(l)}" ${ty==="n"?'inputmode="decimal"':""} value="${esc(r[k]??"")}">`}</td>`).join("")}${(t.calc||[]).map(c=>`<td class="c">${esc(c[1](r))}</td>`).join("")}<td><button class="x" data-act="delrow" data-t="${name}" data-r="${i}" aria-label="Delete row">✕</button></td></tr>`).join("");
+ return `<div class="scroll"><table class="stack">${rows.length?`<thead><tr>${head}</tr></thead>`:""}<tbody>${body||`<tr><td class="mute">${esc(opt.empty||"No rows yet.")}</td></tr>`}</tbody></table></div><div class="row" style="margin-top:10px"><button class="g" data-act="addrow" data-t="${name}">+ Add ${esc(opt.what||"row")}</button>${opt.extra||""}</div>`}
+function chk(name,items){const p=P(),v=chkPct(p,name,items);return `<div class="row sp sm"><span>${items.filter((_,i)=>p.checks[name]?.[i]).length} of ${items.length} done</span><span class="num">${v}%</span></div><div class="prog"><i style="width:${v}%"></i></div><div class="chk">${items.map((x,i)=>`<button type="button" data-act="chk" data-n="${name}" data-i="${i}" aria-pressed="${!!p.checks[name]?.[i]}">${esc(x)}</button>`).join("")}</div>`}
+const field=(path,label,ta)=>{const v=path.split(".").reduce((o,k)=>o?.[k],P())??"";const id="f-"+path.replace(/\./g,"-");return `<div><label for="${id}">${esc(label)}</label>${ta?`<textarea id="${id}" data-p="${path}" data-key="${id}">${esc(v)}</textarea>`:`<input id="${id}" data-p="${path}" data-key="${id}" value="${esc(v)}">`}</div>`};
+const hd=(title,sub,right="")=>{const p=P();return `<div class="crumb">${esc(p.name)} › ${esc(GROUPS.find(g=>g.k===TOOL[route()].g).n)} › ${esc(TOOL[route()].n)}</div><div class="hd"><div><h1>${title}</h1>${sub?`<p class="mute">${sub}</p>`:""}</div><div class="row">${right}</div></div>`};
+function bars(sc,prev){return MODS.map(m=>{const s=sc[m.k],pv=prev?.[m.k];return `<div class="bar"><a href="#${m.r}" style="text-decoration:none" class="row" ><span class="dot d-${light(s)}"></span> ${esc(m.n)}</a><div class="track">${s==null?"":`<div class="fill" style="width:${s/5*100}%"></div>`}${pv!=null?`<div class="prevt" style="left:calc(${pv/5*100}% - 2px)"></div>`:""}</div><span class="num">${s==null?"n/a":s+"/5"} ${arrow(s,pv)}</span></div>`}).join("")}
+function dial(v){const r=34,c=2*Math.PI*r,f=v==null?0:v/100*c;return `<svg viewBox="0 0 84 84" role="img" aria-label="AI visibility ${v??"not tested"}%"><circle cx="42" cy="42" r="${r}" fill="none" stroke="var(--rule)" stroke-width="10"/><circle cx="42" cy="42" r="${r}" fill="none" stroke="var(--acc)" stroke-width="10" stroke-dasharray="${f} ${c}" transform="rotate(-90 42 42)" stroke-linecap="round"/><text x="42" y="48" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor">${v==null?"–":v+"%"}</text></svg>`}
+
+/* ---------- pages ---------- */
+const PAGES={
+overview(){const p=P(),t=overall(p.scores),pt=overall(p.prevScores),a=aiStats(p),g=gscStats(p),me=entities(p)[0];
+ const bl=p.tables.backlinks.find(r=>match(r,me)),rv=p.tables.reviews.find(r=>match(r,me));
+ const myAds=p.tables.ads.filter(r=>match(r,me)).reduce((x,r)=>x+(+r.active||0),0),hasAds=p.tables.ads.some(r=>match(r,me));
+ const fol=p.tables.social.filter(r=>match(r,me)).reduce((x,r)=>x+(+r.fol||0),0);
+ const iss=issues(p.scan);const crit=iss.filter(i=>i.severity==="critical"||i.severity==="high");
+ const hs=[...p.history,{date:"Now",overall:t}].filter(h=>h.overall!=null).slice(-8);
+ return `<div class="crumb">${esc(p.name)} › Overview</div>
+ <div class="hd"><div><h1>Domain overview: <span style="color:var(--acc)">${esc(p.domain||"add a domain")}</span></h1>
+ <div class="chips">${MARKETS.map(m=>`<button class="chip" data-act="market" data-v="${m}" aria-pressed="${p.market===m}">${m}</button>`).join("")}</div></div>
+ <div class="mute sm">${esc(p.period)} · ${esc(p.langs||"")} · ${esc(p.currency)}</div></div>
+ ${p.sample?`<p class="note" style="margin:-6px 0 12px">Sample project with fictional data. Use “New project” for a real client.</p>`:""}
+ <div class="grid ovg">
+  <div class="mass"><div><div class="sm" style="font-weight:600">Overall score</div><div class="big">${t??"–"}<small>/100</small></div>
+   <div style="font-weight:600">${t!=null&&pt!=null?`${t-pt>0?"▲ +":t-pt<0?"▼ ":"● "}${t-pt} vs last period`:""}</div></div><a href="#report" style="color:#fff;font-weight:600">Open scorecard →</a></div>
+  <div class="card"><span class="pill p-ai">AI search</span>
+   <div class="dial">${dial(a.vis)}<div><div class="mute sm">AI visibility ${SRCB("Observed")}</div><div><b>${a.m}</b> mentions · <b>${a.c}</b> cited</div><div class="mute sm">${a.t} answers tested · ${p.ai.queries.length} questions</div></div></div>
+   <div class="eng"><span class="h">Engine</span><span class="h num">Mentions</span><span class="h num">Cited</span>${ENGINES.filter(n=>a.e[n].t).map(n=>`<span>${esc(n)}</span><span class="num">${a.e[n].m}/${a.e[n].t}</span><span class="num">${a.e[n].c}</span>`).join("")||`<span class="mute" style="grid-column:1/-1"><a href="#ai">Test AI answers →</a></span>`}</div></div>
+  <div class="card seo"><span class="pill p-seo">SEO</span>
+   <div class="mx">${metric("Authority",bl?.auth||null,bl?`${bl.tool||"tool"} · ${bl.date||""}`:"","Indicative","backlinks","Add backlink data")}
+   ${metric("Organic clicks",g?fmt(g.clicks):null,g?`${fmt(g.impr)} impressions · ${p.gsc.period||""}`:"","Measured","traffic","Import Search Console")}
+   ${metric("Ref. domains",bl?.rd||null,bl?`${fmt(bl.bl)} backlinks`:"","Indicative","backlinks","Add backlink data")}
+   ${metric("Technical",p.scan?`${p.scan.technical_score}/5`:null,p.scan?`${iss.length} issues · ${p.scan.scanned_at.slice(0,10)}`:"","Observed","audit","Load a scan")}
+   ${metric("Keywords on page 1",g?`${g.p1}/${g.n}`:null,g?`avg position ${g.pos.toFixed(1)}`:"","Measured","traffic","Import Search Console")}
+   ${metric("Google reviews",rv?`${rv.count}`:null,rv?`${rv.rating}★ · 3-pack ${rv.pack||"–"}`:"","Observed","local","Add reviews")}
+   ${metric("Active ads",hasAds?myAds:null,hasAds?"Ad libraries":"","Observed","ads","Check ad libraries")}
+   ${metric("Social followers",fol||null,fol?`${p.tables.social.filter(r=>match(r,me)).length} platforms`:"","Observed","social","Add social data")}</div></div>
+ </div>
+ <div class="grid g2" style="margin-top:16px">
+  <div class="card"><div class="row sp"><h3>Module scores</h3><a href="#report" class="sm">Edit</a></div>${bars(p.scores,p.prevScores)}<p class="note">Orange tick = last period.</p></div>
+  <div class="card"><div class="row sp"><h3>Score history</h3><button class="g" data-act="snapshot">Save this period</button></div>
+   ${hs.length?`<div class="hist">${hs.map(h=>`<div><span class="num">${h.overall}</span><i style="height:${Math.max(4,h.overall)}%"></i><span class="mute">${esc(h.date)}</span></div>`).join("")}</div>`:`<p class="mute">Save a period each month to build the trend.</p>`}</div>
+ </div>
+ <div class="grid g2" style="margin-top:16px">
+  <div class="card"><div class="row sp"><h3>Fix first</h3><a href="#audit" class="sm">Site audit →</a></div>${crit.length?`<div class="scroll"><table class="stack"><tbody>${crit.slice(0,6).map(i=>`<tr><td><span class="tag t-${i.severity}">${i.severity}</span></td><td>${esc(i.issue)}</td><td class="u">${esc(i.url.replace(/^https?:\/\/[^/]+/,"")||"/")}</td></tr>`).join("")}</tbody></table></div>`:`<p class="mute">${p.scan?"No critical or high issues.":"Load a scan to see the issues to fix first."}</p>`}</div>
+  <div class="card"><div class="row sp"><h3>Search opportunities</h3><a href="#traffic" class="sm">Search Console →</a></div>${g&&g.striking.length?`<p class="mute sm">Near page 1 with real demand ${SRCB("Measured")}</p><div class="scroll"><table class="stack"><thead><tr><th>Query</th><th>Impr.</th><th>Pos.</th></tr></thead><tbody>${g.striking.slice(0,6).map(r=>`<tr><td>${esc(r.q)}</td><td class="c">${fmt(r.impr)}</td><td class="c">${(+r.pos).toFixed(1)}</td></tr>`).join("")}</tbody></table></div>`:`<p class="mute">Import a Search Console queries CSV to find quick ranking wins.</p>`}</div>
+ </div>`},
+
+compare(){const p=P(),E=entities(p),a=p.ai.queries;
+ const val=(fn)=>E.map(fn);
+ const rows=[["Authority (Indicative)",val(e=>+p.tables.backlinks.find(r=>match(r,e))?.auth||null)],["Referring domains (Indicative)",val(e=>+p.tables.backlinks.find(r=>match(r,e))?.rd||null)],
+  ["Google reviews",val(e=>+p.tables.reviews.find(r=>match(r,e))?.count||null)],["Average rating",val(e=>+p.tables.reviews.find(r=>match(r,e))?.rating||null)],["Reviews last 90 days",val(e=>+p.tables.reviews.find(r=>match(r,e))?.r90||null)],
+  ["Active ads",val(e=>{const x=p.tables.ads.filter(r=>match(r,e));return x.length?x.reduce((s,r)=>s+(+r.active||0),0):null})],
+  ["Social followers",val(e=>{const x=p.tables.social.filter(r=>match(r,e));return x.length?x.reduce((s,r)=>s+(+r.fol||0),0):null})],
+  ["Posts last 30 days",val(e=>{const x=p.tables.social.filter(r=>match(r,e));return x.length?x.reduce((s,r)=>s+(+r.p30||0),0):null})],
+  ["Named in AI answers (questions)",val(e=>e.me?a.filter(q=>Object.values(q.r||{}).some(s=>s==="mentioned"||s==="cited")).length:a.filter(q=>(q.who||"").toLowerCase().includes((e.name||"").toLowerCase())&&e.name).length)],
+  ["Top competitor on tracked keywords",val(e=>e.me?null:p.tables.keywords.filter(k=>e.name&&(k.best||"").toLowerCase().includes(e.name.toLowerCase())).length)]];
+ return hd("Compare domains","Your client against competitors on every tracked metric. Values come from the other tools; empty means not checked yet.")+
+ `<div class="card"><h3>Competitors</h3>${tbl("competitors",{what:"competitor",empty:"Add 2-3 competitors (name and domain)."})}</div>
+ <div class="card" style="margin-top:16px"><div class="scroll"><table class="stack"><thead><tr><th>Metric</th>${E.map(e=>`<th>${esc(e.name||e.domain)}${e.me?" (client)":""}</th>`).join("")}</tr></thead><tbody>
+ ${rows.map(([l,v])=>{const mx=Math.max(...v.filter(x=>x!=null),0);return `<tr><td>${esc(l)}</td>${v.map((x,i)=>`<td>${x==null?'<span class="mute">–</span>':`<div class="num" style="text-align:left">${fmt(x)}</div><div class="track" style="height:8px;margin-top:4px"><div class="fill ${i===0?"acc":""}" style="width:${mx?x/mx*100:0}%"></div></div>`}</td>`).join("")}</tr>`}).join("")}</tbody></table></div><p class="note">Client in orange. Matching is by name or domain as typed in each tool.</p></div>`},
+
+audit(){const p=P(),sc=p.scan;
+ const up=`<div class="grid g2"><div class="empty"><b>This scan</b><span class="sm mute">${sc?esc(`${sc.start_url} · ${sc.scanned_at}`):"Run: python3 scripts/seo_scan.py https://site --pages 20 --check-links 50 --out scan.json"}</span><div class="row"><span class="file"><button>Choose scan JSON</button><input type="file" accept=".json" data-file="scan" aria-label="Scan JSON"></span><button class="g" data-act="paste" data-v="scan">Paste</button></div></div>
+ <div class="empty"><b>Previous scan</b><span class="sm mute">${p.prevScan?esc(`Scanned ${p.prevScan.scanned_at}`):"Optional: last month’s file, to see what was fixed"}</span><div class="row"><span class="file"><button class="g">Choose JSON</button><input type="file" accept=".json" data-file="prevScan" aria-label="Previous scan JSON"></span>${p.prevScan?`<button class="g" data-act="clearprev">Clear</button>`:""}</div></div></div>`;
+ if(!sc)return hd("Site audit","Technical & on-page checks from the BrandCraft scanner.")+up+`<div class="card" style="margin-top:16px"><h3>Manual checks</h3>${chk("techman",TECHMAN)}</div>`;
+ const all=issues(sc),site=sc.site||{},rt=site.robots_txt||{},home=sc.pages?.[0]||{};
+ const cnt=Object.fromEntries(SEV.map(s=>[s,all.filter(i=>i.severity===s).length]));
+ let cmp="";if(p.prevScan){if(hostOf(p.prevScan)&&hostOf(sc)&&hostOf(p.prevScan)!==hostOf(sc))cmp=`<p class="mute">Previous scan is for ${esc(hostOf(p.prevScan))}, so no comparison.</p>`;else{const A=ikeys(p.prevScan),B=ikeys(sc),fx=[...A].filter(x=>!B.has(x)),nw=[...B].filter(x=>!A.has(x));
+  cmp=`<div class="kpi" style="margin-top:12px"><div><span class="mute sm">Issues before → now</span><b>${A.size} → ${B.size}</b></div><div><span class="mute sm">Fixed</span><b style="color:var(--ok)">${fx.length}</b></div><div><span class="mute sm">New</span><b style="color:var(--bad)">${nw.length}</b></div><div><span class="mute sm">Technical score</span><b>${p.prevScan.technical_score??"–"} → ${sc.technical_score??"–"}</b></div></div>
+  <details style="margin-top:8px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600">Show ${fx.length+nw.length} changes</summary><div class="scroll"><table class="stack"><tbody>${fx.map(x=>["fixed",x]).concat(nw.map(x=>["new",x])).map(([t,x])=>{const [u,...r]=x.split(" | ");return `<tr><td><span class="tag t-${t}">${t}</span></td><td>${esc(r.join(" | "))}</td><td class="u">${esc(u)}</td></tr>`}).join("")}</tbody></table></div></details>`}}
+ const f=PAGES._f||(PAGES._f={sev:new Set(SEV),q:""});
+ const shown=all.filter(i=>f.sev.has(i.severity)&&(!f.q||(i.issue+i.url).toLowerCase().includes(f.q))).sort((a,b)=>SEV.indexOf(a.severity)-SEV.indexOf(b.severity));PAGES._shown=shown;
+ return hd("Site audit",`${esc(sc.start_url)} · ${esc(sc.scanned_at)} · ${(sc.pages||[]).length} pages ${SRCB("Observed")}`,`<button class="g" data-act="issues2plan">Add critical & high to plan</button>`)+
+ `<div class="kpi"><div><span class="mute sm">Technical score (guide)</span><b>${sc.technical_score??"–"}/5</b></div>${SEV.map(s=>`<div><span class="mute sm">${s}</span><b style="color:${s==="critical"?"var(--bad)":s==="high"?"#b4400f":"inherit"}">${cnt[s]}</b></div>`).join("")}</div>${cmp}
+ <div class="grid g3" style="margin-top:16px">${[["Homepage title",home.title||"missing"],["Response",home.response_time_s!=null?home.response_time_s+" s":"–"],["Analytics & pixels",(home.trackers||[]).join(", ")||"none detected"],["Structured data",(home.schema_types||[]).join(", ")||"none"],["robots.txt",(rt.exists?"Yes":"No")+(rt.blocks_everything_for_all?" · BLOCKS ALL":"")+(rt.bots_blocked_sitewide?.length?" · blocks "+rt.bots_blocked_sitewide.join(", "):"")],["Sitemap",site.sitemap?.exists?site.sitemap.urls_listed+" URLs":"No"],["Soft 404",site.soft_404?"Yes (fix)":"No"],["CMS",(home.cms||[]).join(", ")||"unknown"]].map(([k,v])=>`<div class="card" style="padding:12px 14px"><div class="mute sm">${esc(k)}</div><b style="overflow-wrap:anywhere">${esc(v)}</b></div>`).join("")}</div>
+ <div class="card" style="margin-top:16px"><div class="row sp"><h3>Issues</h3><input type="search" id="iq" data-key="iq" placeholder="Search issues or pages" value="${esc(f.q)}" style="max-width:300px"></div>
+ <div class="chips" style="margin-bottom:8px">${SEV.map(s=>`<button class="chip" data-act="sev" data-v="${s}" aria-pressed="${f.sev.has(s)}">${s} ${cnt[s]}</button>`).join("")}</div>
+ <div class="scroll"><table class="stack"><thead><tr><th>Severity</th><th>Issue</th><th>Page</th><th></th></tr></thead><tbody>${shown.slice(0,200).map((i,ix)=>`<tr><td><span class="tag t-${i.severity}">${i.severity}</span></td><td>${esc(i.issue)}</td><td class="u">${esc(i.url)}</td><td><button class="g" data-act="issue2plan" data-i="${ix}">Add to plan</button></td></tr>`).join("")||'<tr><td class="mute">No issues match.</td></tr>'}</tbody></table></div></div>
+ <div class="grid g2" style="margin-top:16px"><div class="card"><h3>Manual checks</h3>${chk("techman",TECHMAN)}</div><div>${up}</div></div>`},
+
+keywords(){const p=P(),k=p.tables.keywords,mv=k.filter(r=>r.pos&&r.prev);
+ const up=mv.filter(r=>+r.pos<+r.prev).length,dn=mv.filter(r=>+r.pos>+r.prev).length,p1=k.filter(r=>r.pos&&+r.pos<=10).length,t3=k.filter(r=>r.pos&&+r.pos<=3).length;
+ return hd("Keywords & positions","Your 10-30 priority keywords. Record position checks with the same query, location and date each month, or import them from Search Console.",`<button class="g" data-act="gsc2kw">Add top Search Console queries</button><button class="g" data-act="rollpos">Start new month</button>`)+
+ `<div class="kpi"><div><span class="mute sm">Tracked</span><b>${k.length}</b></div><div><span class="mute sm">Top 3</span><b>${t3}</b></div><div><span class="mute sm">Page 1</span><b>${p1}</b></div><div><span class="mute sm">Improved</span><b style="color:var(--ok)">${up}</b></div><div><span class="mute sm">Dropped</span><b style="color:var(--bad)">${dn}</b></div></div>
+ <div class="card" style="margin-top:16px">${tbl("keywords",{what:"keyword",empty:"Add priority keywords: service + city, in each language customers use."})}<p class="note">“Start new month” moves each position to Last, so you can enter fresh positions. Label volumes by source: Keyword Planner = Measured range; third-party tools = Indicative; Google Trends is an index, not volume.</p></div>`},
+
+backlinks(){return hd("Backlinks & authority","Record what free checkers or Search Console’s Links report show, for the client and each competitor. Authority scores are tool metrics, not Google’s; always label them Indicative.")+
+ `<div class="card">${tbl("backlinks",{what:"domain",empty:"Add the client and each competitor with the tool and date."})}</div>
+ <div class="card" style="margin-top:16px"><h3>Link opportunities</h3>${tbl("links",{what:"opportunity",empty:"List 10-15 realistic targets: directories, associations, partners, local news, unlinked mentions."})}<p class="note">No paid links or private blog networks: they break Google’s rules.</p></div>`},
+
+ai(){const p=P(),a=aiStats(p),qs=p.ai.queries;
+ return hd("AI visibility","Ask each assistant the questions your customers ask. Click a cell to cycle: not tested → absent → mentioned → cited. Note who the answer recommends instead.",`<button class="g" data-act="aiadd">+ Add question</button>`)+
+ `<div class="grid split" style="--a:1fr;--b:2.4fr"><div class="card"><div class="dial">${dial(a.vis)}<div><b>${a.m} of ${a.t}</b> tested answers name the client<div class="mute sm">${a.c} cite the website</div></div></div>${ENGINES.map(n=>{const e=a.e[n];const v=e.t?e.m/e.t*100:0;return `<div class="bar" style="grid-template-columns:minmax(0,9em) minmax(0,1fr) 3em"><span class="sm">${esc(n)}</span><div class="track" style="height:14px"><div class="fill acc" style="width:${v}%"></div></div><span class="num sm">${e.t?Math.round(v)+"%":"–"}</span></div>`}).join("")}</div>
+ <div class="card"><div class="scroll"><table class="stack"><thead><tr><th style="min-width:200px">Question</th><th>Lang</th>${ENGINES.map(n=>`<th style="font-size:12px;white-space:normal;min-width:74px">${esc(n)}</th>`).join("")}<th style="min-width:150px">Recommended instead</th><th></th></tr></thead><tbody>
+ ${qs.map((q,i)=>`<tr><td><input data-ai="${i}" data-c="q" data-key="ai-${i}-q" value="${esc(q.q)}" aria-label="Question"></td><td><select data-ai="${i}" data-c="lang" data-key="ai-${i}-lang" aria-label="Language">${LANGS.map(l=>`<option${l===q.lang?" selected":""}>${l}</option>`).join("")}</select></td>${ENGINES.map(n=>{const s=q.r?.[n]||"";return `<td><button class="cell ${s}" data-act="aicell" data-i="${i}" data-e="${esc(n)}" aria-label="${esc(n)}: ${s||"not tested"}">${s?s[0].toUpperCase()+s.slice(1):"–"}</button></td>`}).join("")}<td><input data-ai="${i}" data-c="who" data-key="ai-${i}-who" value="${esc(q.who||"")}" aria-label="Recommended instead"></td><td><button class="x" data-act="aidel" data-i="${i}" aria-label="Delete question">✕</button></td></tr>`).join("")||`<tr><td class="mute">Add 5-10 questions, e.g. “best accounting firm in Kigali”.</td></tr>`}
+ </tbody></table></div><p class="note">Answers vary between runs: record the date, use fresh sessions, and report as a snapshot ${SRCB("Observed")}.</p></div></div>
+ <div class="card" style="margin-top:16px"><h3>AI readiness</h3>${chk("aiready",AIREADY)}</div>`},
+
+traffic(){const p=P(),g=gscStats(p);
+ const imp=`<div class="empty"><b>Import Search Console CSV</b><span class="sm mute">Search Console → Performance → Export → CSV. Drop in Queries.csv or Pages.csv. Keyword-tool exports with keyword/clicks/impressions/position columns also work.</span><div class="row"><span class="file"><button>Choose CSV</button><input type="file" accept=".csv,.tsv,.txt" data-file="gsc" aria-label="Search Console CSV"></span></div>${field("gsc.period","Period covered")}${field("brand","Brand terms (comma-separated, for brand / non-brand split)")}</div>`;
+ return hd("Search Console & KPIs","Measured traffic from the client’s own accounts. Never estimated.")+
+ (g?`<div class="kpi"><div><span class="mute sm">Clicks ${SRCB("Measured")}</span><b>${fmt(g.clicks)}</b></div><div><span class="mute sm">Impressions</span><b>${fmt(g.impr)}</b></div><div><span class="mute sm">CTR</span><b>${g.ctr.toFixed(1)}%</b></div><div><span class="mute sm">Avg position (weighted)</span><b>${g.pos.toFixed(1)}</b></div><div><span class="mute sm">Brand / non-brand clicks</span><b>${fmt(g.brandClicks)} / ${fmt(g.nbClicks)}</b></div></div>
+ <div class="grid g2" style="margin-top:16px"><div class="card"><h3>Striking distance</h3><p class="mute sm">Position 4-20 with above-median impressions: improve the page and internal links to reach the top 3.</p>${qtable(g.striking.slice(0,10))}</div>
+ <div class="card"><h3>Low click-through</h3><p class="mute sm">On page 1 but clicked far less than usual for that position: rewrite the title and description.</p>${qtable(g.lowctr.slice(0,10))}</div></div>
+ <div class="card" style="margin-top:16px"><div class="row sp"><h3>All queries (${g.n})</h3><button class="g" data-act="gscclear">Clear import</button></div>${qtable(g.top.slice(0,50))}</div>`:"")+
+ `<div class="grid g2" style="margin-top:16px">${imp}<div class="card"><h3>Other KPIs</h3>${tbl("kpis",{what:"KPI",empty:"Add GA4, Google profile or social numbers by period, with their source."})}</div></div>`},
+
+local(){const p=P();return hd("Local SEO","Google Business Profile, map 3-pack, reviews against competitors, and NAP (name, address, phone) consistency.")+
+ `<div class="grid g2"><div class="card"><h3>Google Business Profile</h3>${chk("gbp",GBP)}</div>
+ <div class="card"><h3>Reviews & 3-pack</h3>${tbl("reviews",{what:"business",empty:"Add the client and competitors: rating, review count, reviews in last 90 days, reply rate."})}${revBars(p)}</div></div>
+ <div class="card" style="margin-top:16px"><h3>NAP consistency</h3>${tbl("nap",{what:"source",empty:"Compare name, address and phone on the website, Google, Facebook, Instagram, LinkedIn and directories."})}<p class="note">${p.tables.nap.filter(r=>r.match!=="Yes").length} mismatch(es) to fix.</p></div>`},
+
+content(){return hd("Content plan","Content gaps and ideas, each tied to a keyword and a language. Hand approved ideas to the content calendar.")+
+ `<div class="grid split" style="--a:2fr;--b:1fr"><div class="card">${tbl("content",{what:"idea",empty:"Add content ideas from keyword gaps and competitor pages."})}</div><div class="card"><h3>Content quality</h3>${chk("contentq",CONTENTQ)}</div></div>`},
+
+ads(){const p=P(),E=entities(p);return hd("Ad intelligence","From Google Ads Transparency Center, Meta Ad Library and LinkedIn/TikTok ad libraries. Spend is not public: never estimate it.")+
+ `<div class="row" style="margin-bottom:12px"><a href="https://adstransparency.google.com" class="chip" style="text-decoration:none;display:inline-flex;align-items:center">Google Ads Transparency ↗</a><a href="https://www.facebook.com/ads/library/" class="chip" style="text-decoration:none;display:inline-flex;align-items:center">Meta Ad Library ↗</a><a href="https://library.tiktok.com" class="chip" style="text-decoration:none;display:inline-flex;align-items:center">TikTok Ad Library ↗</a></div>
+ <div class="card">${tbl("ads",{what:"advertiser",empty:"Add each advertiser and platform you checked, including “0 active” results."})}</div>
+ <div class="card" style="margin-top:16px"><h3>Tracking readiness ${SRCB("Observed")}</h3><p>${p.scan?`Detected on homepage: <b>${esc((p.scan.pages?.[0]?.trackers||[]).join(", ")||"no analytics or ad pixels")}</b>.`:"Load a scan to detect GA4, Tag Manager, Meta Pixel, TikTok and LinkedIn tags."}</p></div>`},
+
+social(){const p=P(),E=entities(p),s=p.tables.social;const by=E.map(e=>{const r=s.filter(x=>match(x,e));return {n:e.name,me:e.me,fol:r.reduce((a,x)=>a+(+x.fol||0),0),p30:r.reduce((a,x)=>a+(+x.p30||0),0)}});const mx=Math.max(...by.map(b=>b.fol),1);
+ return hd("Social benchmark","Public numbers as seen, with the date. Engagement rate = average interactions per post ÷ followers.")+
+ `<div class="card">${tbl("social",{what:"profile",empty:"Add each platform for the client and competitors."})}</div>
+ <div class="card" style="margin-top:16px"><h3>Followers & activity</h3>${by.map(b=>`<div class="bar"><span>${esc(b.n)}</span><div class="track"><div class="fill ${b.me?"acc":""}" style="width:${b.fol/mx*100}%"></div></div><span class="num">${fmt(b.fol)}</span></div><p class="note" style="margin:-2px 0 8px">${b.p30} posts in the last 30 days</p>`).join("")}</div>`},
+
+report(){const p=P(),t=overall(p.scores),sg=suggest(p);
+ return hd("Scorecard & report",`Overall <b>${t??"–"}/100</b> · weights match scripts/score.py`,`<button class="g" data-act="snapshot">Save this period</button><button class="a" data-act="copymd">Copy report</button>`)+
+ `<div class="grid g3">${field("name","Business")}${field("domain","Domain")}${field("period","Period / date")}<div><label for="lvl">Report level</label><select id="lvl" data-p="level" data-key="lvl">${["Quick Scan","Focused Report","Full SEO & Marketing Report","Monthly Performance Report"].map(x=>`<option${x===p.level?" selected":""}>${x}</option>`).join("")}</select></div>${field("langs","Languages")}<div><label for="cur">Currency</label><select id="cur" data-p="currency" data-key="cur">${["RWF","UGX","CDF","KES","USD"].map(x=>`<option${x===p.currency?" selected":""}>${x}</option>`).join("")}</select></div></div>
+ <div class="grid g3" style="margin-top:16px">${MODS.map(m=>{const s=p.scores[m.k],pv=p.prevScores[m.k];return `<div class="card"><div class="row sp"><h3><a href="#${m.r}" style="text-decoration:none">${esc(m.n)}</a></h3><span class="mute sm">${m.w}%</span></div>
+  <div class="seg" style="margin:8px 0" role="group" aria-label="${esc(m.n)}">${[0,1,2,3,4,5].map(v=>`<button data-act="score" data-m="${m.k}" data-v="${v}" aria-pressed="${s===v}">${v}</button>`).join("")}<button data-act="score" data-m="${m.k}" data-v="na" aria-pressed="${s==null}">N/A</button></div>
+  ${sg[m.k]!=null?`<p class="sm">Data suggests <b>${sg[m.k]}</b> <button class="g" style="min-height:32px;padding:2px 10px" data-act="score" data-m="${m.k}" data-v="${sg[m.k]}">Use</button></p>`:""}
+  <div class="row" style="flex-wrap:nowrap;margin:6px 0"><label for="pv-${m.k}" style="margin:0;white-space:nowrap">Last period</label><select id="pv-${m.k}" data-pv="${m.k}" data-key="pv-${m.k}" style="max-width:100px"><option value="">–</option>${[0,1,2,3,4,5].map(v=>`<option${pv===v?" selected":""}>${v}</option>`).join("")}</select></div>
+  ${field("reasons."+m.k,"Reason, with evidence",1)}</div>`}).join("")}</div>
+ <div class="card" style="margin-top:16px"><h3>Headline</h3><div class="grid g2">${field("f.keyNumber","The number that matters most",1)}${field("f.opportunity","Opportunity (one sentence)",1)}${field("f.top1","Top finding 1",1)}${field("f.top2","Top finding 2",1)}${field("f.top3","Top finding 3",1)}${field("f.nextStep","Next step",1)}</div></div>
+ <div class="card" style="margin-top:16px"><div class="row sp"><h3>Action plan</h3><button class="g" data-act="sortact">Quick wins first</button></div>${tbl("actions",{what:"action"})}</div>
+ <div class="card" style="margin-top:16px"><div class="row sp"><h3>Report (Markdown)</h3><button class="a" data-act="copymd">Copy report</button></div><pre id="md">${esc(md())}</pre></div>`}
+};
+function qtable(rows){return rows.length?`<div class="scroll"><table class="stack"><thead><tr><th>Query</th><th>Clicks</th><th>Impr.</th><th>CTR</th><th>Pos.</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.q)}</td><td class="c">${fmt(r.clicks)}</td><td class="c">${fmt(r.impr)}</td><td class="c">${(+r.ctr).toFixed(1)}%</td><td class="c">${(+r.pos).toFixed(1)}</td></tr>`).join("")}</tbody></table></div>`:`<p class="mute">None found.</p>`}
+function revBars(p){const r=p.tables.reviews.filter(x=>x.who);if(!r.length)return"";const mx=Math.max(...r.map(x=>+x.count||0),1);const me=entities(p)[0];return `<div style="margin-top:14px">${r.map(x=>`<div class="bar"><span class="sm">${esc(x.who)}</span><div class="track" style="height:16px"><div class="fill ${match(x,me)?"acc":""}" style="width:${(+x.count||0)/mx*100}%"></div></div><span class="num sm">${fmt(x.count)}</span></div>`).join("")}</div>`}
+
+/* ---------- markdown ---------- */
+function md(){const p=P(),t=overall(p.scores),pt=overall(p.prevScores),L=[],lt={bad:"🔴",mid:"🟠",ok:"🟢",na:"—"},a=aiStats(p),g=gscStats(p),f=p.f||{};
+ L.push(`# ${p.name}: ${p.level}`,"",`${p.period} · Prepared by David Kayongo, BrandCraft Inc.${p.domain?" · "+p.domain:""}`,`Market: ${p.market}${p.langs?" · "+p.langs:""}`,"","## Headline","",`**Overall score: ${t??"–"}/100** ${lt[olight(t)]}${t!=null&&pt!=null?` (${t-pt>=0?"▲ +":"▼ "}${t-pt} vs last period)`:""}`,"");
+ if(f.keyNumber)L.push(`**The number that matters most:** ${f.keyNumber}`,"");const tops=[f.top1,f.top2,f.top3].filter(Boolean);if(tops.length)L.push("Top findings:",...tops.map((x,i)=>`${i+1}. ${x}`),"");if(f.opportunity)L.push(`**Opportunity:** ${f.opportunity}`,"");
+ const hp=MODS.some(m=>p.prevScores[m.k]!=null);const cl=s=>String(s||"").replace(/\|/g,"/").replace(/\n/g," ");
+ L.push("## Scorecard","",`| Module | Weight | Score | | Reason |${hp?" Last |":""}`,`|---|---|---|---|---|${hp?"---|":""}`);
+ MODS.forEach(m=>{const s=p.scores[m.k],pv=p.prevScores[m.k];L.push(`| ${m.n} | ${m.w}% | ${s==null?"not checked":s+"/5"} | ${lt[light(s)]} | ${cl(p.reasons[m.k])} |${hp?` ${pv==null?"":pv+"/5 "+arrow(s,pv)} |`:""}`)});
+ const na=MODS.filter(m=>p.scores[m.k]==null).map(m=>m.n);L.push(`| **Overall** | | **${t??"–"}/100** | ${lt[olight(t)]} | ${na.length?"Not checked (weight redistributed): "+na.join(", "):""} |${hp?` ${pt??""} |`:""}`,"");
+ if(p.scan){const all=issues(p.scan);L.push("## Technical scan","",`${p.scan.scanned_at} · ${(p.scan.pages||[]).length} pages · Observed (BrandCraft seo_scan) · technical ${p.scan.technical_score}/5`,"",SEV.map(s=>`${s}: ${all.filter(i=>i.severity===s).length}`).join(" · "),"",...all.filter(i=>i.severity==="critical"||i.severity==="high").slice(0,12).map(i=>`- [${i.severity}] ${i.issue} (${i.url})`),"")}
+ if(g){L.push("## Search Console (Measured)","",`${p.gsc.period||""}: ${fmt(g.clicks)} clicks · ${fmt(g.impr)} impressions · CTR ${g.ctr.toFixed(1)}% · avg position ${g.pos.toFixed(1)} · ${g.p1} of ${g.n} queries on page 1`,"");if(g.striking.length)L.push("Near page 1:",...g.striking.slice(0,5).map(r=>`- ${r.q}: position ${(+r.pos).toFixed(1)}, ${fmt(r.impr)} impressions`),"")}
+ if(p.tables.keywords.length)L.push("## Priority keywords","","| Keyword | Lang | Position | Last | Top competitor |","|---|---|---|---|---|",...p.tables.keywords.map(k=>`| ${cl(k.kw)} | ${k.lang} | ${k.pos||"–"} | ${k.prev||"–"} | ${cl(k.best)} |`),"");
+ if(a.t){L.push("## AI search visibility (Observed)","",`Client named in ${a.m} of ${a.t} tested answers (${a.vis}%), website cited in ${a.c}.`,"","| Question | "+ENGINES.filter(n=>a.e[n].t).join(" | ")+" | Recommended instead |","|---|"+ENGINES.filter(n=>a.e[n].t).map(()=>"---|").join("")+"---|",...p.ai.queries.map(q=>`| ${cl(q.q)} | ${ENGINES.filter(n=>a.e[n].t).map(n=>q.r?.[n]||"–").join(" | ")} | ${cl(q.who)} |`),"")}
+ const E=entities(p);if(E.length>1){const row=(l,fn)=>`| ${l} | ${E.map(e=>{const v=fn(e);return v==null?"–":fmt(v)}).join(" | ")} |`;
+  L.push("## Competitor snapshot","",`| Metric | ${E.map(e=>e.name+(e.me?" (client)":"")).join(" | ")} |`,`|---|${E.map(()=>"---|").join("")}`,
+  row("Referring domains (Indicative)",e=>+p.tables.backlinks.find(r=>match(r,e))?.rd||null),row("Google reviews",e=>+p.tables.reviews.find(r=>match(r,e))?.count||null),row("Rating",e=>+p.tables.reviews.find(r=>match(r,e))?.rating||null),
+  row("Active ads",e=>{const x=p.tables.ads.filter(r=>match(r,e));return x.length?x.reduce((s,r)=>s+(+r.active||0),0):null}),row("Social followers",e=>{const x=p.tables.social.filter(r=>match(r,e));return x.length?x.reduce((s,r)=>s+(+r.fol||0),0):null}),"")}
+ const nap=p.tables.nap.filter(r=>r.match!=="Yes");if(nap.length)L.push("## NAP mismatches","",...nap.map(r=>`- ${r.source}: ${r.name} · ${r.addr} · ${r.phone} (${r.match})`),"");
+ if(p.tables.actions.length)L.push("## Action plan","","| # | Action | Module | Impact | Effort | Owner | By |","|---|---|---|---|---|---|---|",...p.tables.actions.map((r,i)=>`| ${i+1} | ${cl(r.a)} | ${r.m} | ${r.i} | ${r.e} | ${r.o} | ${r.d||""} |`),"");
+ if(f.nextStep)L.push("## Next step","",f.nextStep,"");
+ L.push("## Method & sources","","- Scores 0-5 per module; overall weighted (Technical 15, Traffic 10, Local 15, Content 15, Authority 10, AI 10, Ads 10, Social 15).","- Source labels: Measured (client accounts), Observed (seen publicly, dated), Indicative (third-party estimates).");
+ return L.join("\n").replace(/\n{3,}/g,"\n\n")}
+
+/* ---------- csv ---------- */
+function parseCSV(txt){txt=txt.replace(/^\uFEFF/,"");const first=txt.split(/\r?\n/)[0];const d=(first.match(/\t/g)||[]).length>(first.match(/,/g)||[]).length?"\t":(first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?";":",";
+ const rows=[];let row=[],cur="",q=false;for(let i=0;i<txt.length;i++){const c=txt[i];if(q){if(c==='"'){if(txt[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}else if(c==='"')q=true;else if(c===d){row.push(cur);cur=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&txt[i+1]==="\n")i++;row.push(cur);rows.push(row);row=[];cur=""}else cur+=c}
+ if(cur||row.length){row.push(cur);rows.push(row)}return rows.filter(r=>r.some(x=>x.trim()))}
+function importGSC(txt){const rows=parseCSV(txt);if(rows.length<2)return toast("No rows found in that file");const h=rows[0].map(x=>x.toLowerCase().trim());
+ const fi=re=>h.findIndex(x=>re.test(x));const iq=fi(/quer|keyword|search term|top pages|page|url|landing/),ic=fi(/click/),ii=fi(/impr/),it=fi(/ctr/),ip=fi(/position|^pos|rank/);
+ if(iq<0||(ic<0&&ii<0&&ip<0))return toast("Couldn’t find query/clicks/impressions/position columns");
+ const num=v=>{v=String(v??"").replace(/[%\s]/g,"").replace(/,(?=\d{3}\b)/g,"").replace(",",".");const n=parseFloat(v);return isNaN(n)?0:n};
+ const data=rows.slice(1).map(r=>{const clicks=ic>=0?num(r[ic]):0,impr=ii>=0?num(r[ii]):0;return {q:r[iq],clicks,impr,ctr:it>=0?num(r[it]):impr?clicks/impr*100:0,pos:ip>=0?num(r[ip]):0}}).filter(r=>r.q);
+ const isPages=/page|url|landing/.test(h[iq])&&!/quer|keyword/.test(h[iq]);snap();P().gsc[isPages?"pages":"queries"]=data;save();render();toast(`Imported ${data.length} ${isPages?"pages":"queries"}`)}
+
+/* ---------- shell render ---------- */
+const route=()=>{const h=location.hash.slice(1);return TOOL[h]?h:"overview"};
+function render(){const r=route(),p=P(),gk=TOOL[r].g;const ak=document.activeElement?.dataset?.key,ss=document.activeElement?.selectionStart;
+ $("#rail").innerHTML=`<div class="logo">B<i>C</i></div>`+GROUPS.map(g=>`<a href="#${g.tools[0][0]}" aria-current="${g.k===gk}">${ico(g.k)}<span>${esc(g.n)}</span></a>`).join("");
+ $("#side").innerHTML=GROUPS.map(g=>`<h4>${esc(g.n)}</h4>${g.tools.map(([id,n])=>`<a href="#${id}" aria-current="${id===r}">${esc(n)}${badge(id)}</a>`).join("")}`).join("");
+ $("#mnav").innerHTML=GROUPS.flatMap(g=>g.tools).map(([id,n])=>`<a href="#${id}" aria-current="${id===r}">${esc(n)}</a>`).join("");
+ $("#proj").innerHTML=DB.projects.map(x=>`<option value="${esc(x.id)}"${x.id===p.id?" selected":""}>${esc(x.name)}${x.domain?" · "+esc(x.domain):""}</option>`).join("");
+ $("#page").innerHTML=PAGES[r]();document.title=`${TOOL[r].n} · SEO studio`;
+ if(ak){const el=document.querySelector(`[data-key="${CSS.escape(ak)}"]`);if(el){el.focus();try{if(ss!=null&&el.setSelectionRange)el.setSelectionRange(ss,ss)}catch(e){}}}
+ save()}
+function badge(id){const p=P();const n={audit:issues(p.scan).filter(i=>i.severity==="critical"||i.severity==="high").length,keywords:p.tables.keywords.length,ai:p.ai.queries.length,report:p.tables.actions.length}[id];return n?`<span class="n">${n}</span>`:""}
+const setPath=(o,path,v)=>{const k=path.split(".");let x=o;k.slice(0,-1).forEach(s=>x=x[s]=x[s]||{});x[k.at(-1)]=v};
+
+/* ---------- events ---------- */
+let typing=null;const beginEdit=()=>{if(!typing)snap();clearTimeout(typing);typing=setTimeout(()=>typing=null,1500)};
+document.addEventListener("input",e=>{const el=e.target,p=P();
+ if(el.id==="iq"){PAGES._f.q=el.value.toLowerCase();render();return}
+ if(el.dataset.t){beginEdit();const col=T[el.dataset.t].cols.find(c=>c[0]===el.dataset.c);p.tables[el.dataset.t][+el.dataset.r][el.dataset.c]=col&&col[2]==="n"&&el.value!==""&&!isNaN(el.value)?+el.value:el.value;if(el.dataset.t==="competitors")p.competitors=p.tables.competitors;save();if(el.tagName==="SELECT")render()}
+ else if(el.dataset.ai){beginEdit();p.ai.queries[+el.dataset.ai][el.dataset.c]=el.value;save()}
+ else if(el.dataset.p){beginEdit();setPath(p,el.dataset.p,el.value);if(p.sample&&el.dataset.p==="name")p.sample=false;save();if(el.tagName==="SELECT")render();const m=$("#md");if(m)m.textContent=md()}
+ else if(el.dataset.pv){snap();if(el.value==="")delete p.prevScores[el.dataset.pv];else p.prevScores[el.dataset.pv]=+el.value;render()}});
+document.addEventListener("change",e=>{const el=e.target;if(el.dataset.file){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{
+ if(el.dataset.file==="gsc")return importGSC(r.result);try{const o=JSON.parse(r.result);if(!Array.isArray(o.pages))throw 0;takeScan(o,el.dataset.file)}catch(x){toast("Not a seo_scan JSON file")}};r.readAsText(f);el.value=""}
+ else if(el.dataset.t&&el.tagName==="INPUT"||el.dataset.ai||el.dataset.p&&el.tagName!=="SELECT")render()});
+function takeScan(o,which){const p=P();snap();p[which]=o;if(which==="scan"&&!p.domain)p.domain=hostOf(o);if(which==="scan"&&p.scores.technical==null&&o.technical_score!=null)p.scores.technical=o.technical_score;render();toast("Scan loaded")}
+function issueAction(i){let path="";try{path=new URL(i.url).pathname}catch(e){}return {a:`Fix: ${i.issue}${path&&path!=="/"?" on "+path:" (homepage)"}`,m:/analytics|pixel|tag manager/i.test(i.issue)?"Ads":/GPTBot|ClaudeBot|Perplexity/.test(i.issue)?"AI Search & SERP":"Technical & On-page",i:i.severity==="critical"||i.severity==="high"?"H":i.severity==="medium"?"M":"L",e:"L",o:"BrandCraft",d:""}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const p=P(),a=b.dataset.act;
+ const done=(msg)=>{render();if(msg)toast(msg)};
+ if(a==="addrow"){snap();p.tables[b.dataset.t].push({...(T[b.dataset.t].blank||{})});done();const rows=document.querySelectorAll(`[data-t="${b.dataset.t}"][data-r="${p.tables[b.dataset.t].length-1}"]`);rows[0]?.focus()}
+ else if(a==="delrow"){snap();p.tables[b.dataset.t].splice(+b.dataset.r,1);done()}
+ else if(a==="chk"){snap();p.checks[b.dataset.n]=p.checks[b.dataset.n]||{};p.checks[b.dataset.n][b.dataset.i]=!p.checks[b.dataset.n][b.dataset.i];done();document.querySelector(`[data-act="chk"][data-n="${b.dataset.n}"][data-i="${b.dataset.i}"]`)?.focus()}
+ else if(a==="score"){snap();p.scores[b.dataset.m]=b.dataset.v==="na"?null:+b.dataset.v;done();document.querySelector(`[data-act="score"][data-m="${b.dataset.m}"][data-v="${b.dataset.v}"]`)?.focus()}
+ else if(a==="market"){snap();p.market=b.dataset.v;done()}
+ else if(a==="sev"){const s=PAGES._f.sev;s.has(b.dataset.v)?s.delete(b.dataset.v):s.add(b.dataset.v);done()}
+ else if(a==="issue2plan"){snap();p.tables.actions.push(issueAction(PAGES._shown[+b.dataset.i]));done("Added to action plan")}
+ else if(a==="issues2plan"){snap();const have=new Set(p.tables.actions.map(x=>x.a));let n=0;issues(p.scan).filter(i=>i.severity==="critical"||i.severity==="high").forEach(i=>{const x=issueAction(i);if(!have.has(x.a)){p.tables.actions.push(x);have.add(x.a);n++}});done(n?`Added ${n} actions`:"Nothing new to add")}
+ else if(a==="clearprev"){snap();p.prevScan=null;done()}
+ else if(a==="paste")openPaste("Paste scan JSON",txt=>{const o=JSON.parse(txt);if(!Array.isArray(o.pages))throw 0;takeScan(o,"scan")});
+ else if(a==="aiadd"){snap();p.ai.queries.push({q:"",lang:"EN",who:"",r:{}});done();document.querySelector(`[data-key="ai-${p.ai.queries.length-1}-q"]`)?.focus()}
+ else if(a==="aidel"){snap();p.ai.queries.splice(+b.dataset.i,1);done()}
+ else if(a==="aicell"){snap();const q=p.ai.queries[+b.dataset.i];q.r=q.r||{};const order=["","absent","mentioned","cited"];q.r[b.dataset.e]=order[(order.indexOf(q.r[b.dataset.e]||"")+1)%4];if(!q.r[b.dataset.e])delete q.r[b.dataset.e];done();document.querySelector(`[data-act="aicell"][data-i="${b.dataset.i}"][data-e="${CSS.escape(b.dataset.e)}"]`)?.focus()}
+ else if(a==="gscclear"){snap();p.gsc={period:"",queries:[],pages:[]};done()}
+ else if(a==="gsc2kw"){const g=gscStats(p);if(!g)return toast("Import Search Console first");snap();const have=new Set(p.tables.keywords.map(k=>k.kw.toLowerCase()));let n=0;[...g.striking,...g.top].forEach(r=>{if(n>=15||have.has(r.q.toLowerCase()))return;p.tables.keywords.push({kw:r.q,lang:"EN",intent:"Transactional",vol:`${r.impr} impr. (GSC)`,src:"Measured",pos:+(+r.pos).toFixed(1),prev:"",url:"",best:""});have.add(r.q.toLowerCase());n++});done(`Added ${n} keywords`)}
+ else if(a==="rollpos"){snap();p.tables.keywords.forEach(k=>{if(k.pos!==""&&k.pos!=null){k.prev=k.pos;k.pos=""}});done("Positions moved to Last")}
+ else if(a==="snapshot"){const t=overall(p.scores);if(t==null)return toast("Score at least one module first");snap();const d=p.period||today();p.history=p.history.filter(h=>h.date!==d);p.history.push({date:d,overall:t,scores:{...p.scores}});p.prevScores={...p.scores};done("Saved. Current scores are now “last period”")}
+ else if(a==="sortact"){snap();const r={H:0,M:1,L:2},ef={L:0,M:1,H:2};p.tables.actions.sort((x,y)=>(r[x.i]-r[y.i])||(ef[x.e]-ef[y.e]));done()}
+ else if(a==="copymd")copy(md(),"Report copied as Markdown")});
+async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){openPaste("Copy this text (Ctrl+C)",null,t)}}
+function openPaste(title,onOk,prefill){const d=$("#dlg");d.innerHTML=`<h3>${esc(title)}</h3><textarea id="dlgTa" rows="10" style="margin:12px 0">${esc(prefill||"")}</textarea><div class="row">${onOk?'<button id="dlgOk">Load</button>':""}<button class="g" id="dlgX">Close</button></div>`;d.showModal();const ta=$("#dlgTa");if(prefill)ta.select();else ta.focus();
+ $("#dlgX").onclick=()=>d.close();if(onOk)$("#dlgOk").onclick=()=>{try{onOk(ta.value);d.close()}catch(e){toast("Couldn’t read that JSON")}}}
+$("#copyTop").onclick=()=>copy(md(),"Report copied as Markdown");
+$("#undo").onclick=()=>{if(!hist.length)return;DB=JSON.parse(hist.pop());DB.projects.forEach(norm);$("#undo").disabled=!hist.length;render()};
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="z"&&!e.shiftKey&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$("#undo").click()}});
+$("#proj").onchange=e=>{DB.cur=e.target.value;PAGES._f=null;render()};
+$("#newProj").onclick=()=>{const d=$("#dlg");d.innerHTML=`<h3>New project</h3><div class="grid" style="margin:12px 0"><div><label for="npn">Client / business name</label><input id="npn"></div><div><label for="npd">Domain</label><input id="npd" placeholder="example.com" inputmode="url"></div><div><label for="npm">Market</label><select id="npm">${MARKETS.map(m=>`<option>${m}</option>`).join("")}</select></div></div><div class="row"><button id="npok">Create</button><button class="g" id="npx">Cancel</button></div>`;d.showModal();$("#npn").focus();
+ $("#npx").onclick=()=>d.close();$("#npok").onclick=()=>{const n=$("#npn").value.trim();if(!n)return $("#npn").focus();snap();const p=BLANK(n,$("#npd").value.trim().replace(/^https?:\/\//,"").replace(/\/.*$/,""));p.market=$("#npm").value;DB.projects.unshift(p);DB.cur=p.id;d.close();location.hash="overview";render();toast("Project created")}};
+$("#dataBtn").onclick=()=>{const d=$("#dlg"),p=P();d.innerHTML=`<h3>Project data</h3><p class="mute sm">Copy this project to keep a backup or move it to another computer, or paste one to import it. Data stays in this browser otherwise.</p><textarea id="dj" rows="8" style="margin:10px 0">${esc(JSON.stringify(p))}</textarea><div class="row"><button id="djc">Copy</button><button class="g" id="dji">Import pasted</button><button class="g" id="djd">Delete this project</button><button class="g" id="djx">Close</button></div>`;d.showModal();
+ $("#djx").onclick=()=>d.close();$("#djc").onclick=()=>{$("#dj").select();navigator.clipboard?.writeText($("#dj").value).then(()=>toast("Copied"),()=>toast("Press Ctrl+C"))};
+ $("#dji").onclick=()=>{try{let o=JSON.parse($("#dj").value);if(o.scores&&!o.tables&&"business"in o)o=fromBuilder(o);if(!o.scores)throw 0;o=norm({...BLANK(),...o});if(DB.projects.some(x=>x.id===o.id))o.id=uid();snap();DB.projects.unshift(o);DB.cur=o.id;d.close();render();toast("Project imported")}catch(e){toast("That isn’t a project JSON")}};
+ $("#djd").onclick=()=>{if($("#djd").dataset.sure){snap();DB.projects=DB.projects.filter(x=>x.id!==p.id);if(!DB.projects.length)DB.projects=[SAMPLE()];DB.cur=DB.projects[0].id;d.close();render();toast("Deleted. Undo to restore")}else{$("#djd").dataset.sure=1;$("#djd").textContent="Click again to delete"}}};
+window.addEventListener("hashchange",()=>{render();$("#page").scrollIntoView?.({block:"start"});window.scrollTo(0,0)});
+render();
+}
+</script>
+</body>
+</html>

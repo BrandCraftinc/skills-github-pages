@@ -12,13 +12,13 @@ brandcraft-seo-intelligence/
 └── skills/brandcraft-seo-intelligence/
     ├── SKILL.md                 # workflow, evidence rules, scoring, report, hand-offs
     ├── references/              # one playbook per module + keywords, KPIs, sectors, template
-    ├── ui/report-builder.html   # interface: score modules, load scans, action plan, copy report
+    ├── ui/seo-studio.html       # interface: multi-client workspace, domain overview, 11 tools, report export
     └── scripts/
         ├── seo_scan.py          # technical/on-page crawler (stdlib only), JSON + Markdown, month-over-month compare
         └── score.py             # weighted overall score + scorecard table
 ```
 
-Interface: open `skills/brandcraft-seo-intelligence/ui/report-builder.html` in any browser (works offline except for fonts).
+Interface: open `skills/brandcraft-seo-intelligence/ui/seo-studio.html` in any browser (works offline except for fonts). Domain overview with AI-search and SEO cards, site audit, keywords, backlinks, AI visibility, Search Console import, local, content, ads, social, competitor comparison and scorecard/report.
 
 Quick test:
 

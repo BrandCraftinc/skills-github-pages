@@ -70,17 +70,16 @@ python3 scripts/seo_scan.py https://example.com --pages 20 --compare client-2026
 - It writes JSON (full detail) and prints a Markdown summary with a guide technical score (0-5). Review that score yourself: you set the final one. Keep the JSON, because next month's scan compares with it.
 - If the network blocks the site, fetch the pages with WebFetch or the browser and score them by hand against the same checklist. Say in the report that you did so.
 
-## Interface: SEO report builder
+## Interface: SEO studio
 
-`ui/report-builder.html` is a single-file web interface (no install; open it in a browser, or use the published artifact "SEO report builder"). Point David to it whenever he wants to score or review a report himself:
+`ui/seo-studio.html` is a single-file web workspace, the BrandCraft equivalent of an SEO suite's domain dashboard. There is nothing to install: open it in a browser, or use the published artifact "SEO studio". Point David to it whenever he wants to work on or review a client himself.
 
-- Enter business, website, level, period and market.
-- Score the 8 modules (0-5 or N/A) with a one-line reason and last period's score. The overall score, traffic lights and change arrows update live, using the same weights as `scripts/score.py`.
-- Load the scan JSON (and last month's) by file, drag-and-drop or paste. It shows key facts, issues filtered by severity with search, and what was fixed or is new since last month (only when both scans are of the same site).
-- Build the action plan: add rows, pull critical/high scan issues in one click, sort quick wins first.
-- Copy the finished report as Markdown (it follows the report template), or copy/load the whole project as JSON to continue later. Work autosaves in the browser; Undo with the button or Ctrl+Z.
+- **Projects**: one per client. Switch from the top bar, create new ones, and copy or import a project as JSON with Data (backup, or moving to another computer). Work autosaves in the browser; Undo with the button or Ctrl+Z.
+- **Domain overview**: the overall score, an AI search card (visibility %, mentions and citations per engine), and an SEO card (authority, organic clicks, referring domains, technical score, page-1 keywords, Google reviews, active ads, social followers). It also shows module bars, score history, issues to fix first and Search Console opportunities. Every number carries its source badge: M (Measured), O (Observed) or I (Indicative). An empty metric links to the tool that fills it.
+- **Tools** (left rail and sidebar): Compare domains · Site audit (load `seo_scan.py` JSON plus last month's: fixed/new issues, severity filters, add issues to the plan) · Keywords & positions (month roll-over, add top Search Console queries) · Backlinks + link opportunities · AI visibility (question × engine grid: absent / mentioned / cited, plus who is recommended instead, and an AI-readiness checklist) · Search Console & KPIs (import Queries.csv/Pages.csv: totals, brand vs non-brand, striking-distance and low-CTR queries) · Local SEO (Google Business Profile checklist, reviews and 3-pack vs competitors, NAP consistency) · Content plan · Ad intelligence · Social benchmark (engagement rate computed) · Scorecard & report.
+- **Scorecard & report**: score the 8 modules (it suggests scores where data allows), write the headline, edit the action plan, "Save this period" for the trend, and copy the full report as Markdown. The Markdown includes the scorecard, scan, Search Console, keywords, AI visibility, competitor snapshot, NAP issues and action plan.
 
-When you prepare a report, you can also hand David the project JSON (same shape as the builder's "Copy project JSON") so he can open it there and adjust scores before sending.
+A browser page cannot fetch other websites, so the studio never scans or looks things up itself. Data comes from `seo_scan.py`, the client's exports, and checks done by hand or by Claude. When you prepare a report, you can hand David a project JSON in the studio's format so he can import it and adjust before sending.
 
 ## Evidence rules (non-negotiable)
 
